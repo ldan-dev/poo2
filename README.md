@@ -3,7 +3,7 @@
 
 <br />
 <div align="center">
-  <a href="https://github.com/ldan-dev/poo2">
+  <a href="https://raw.githubusercontent.com/ldan-dev/assets/refs/heads/main/logo_ug.png">
     <img src="img/logo_ug.png" alt="Logo UG" width="250" >
   </a>
 
