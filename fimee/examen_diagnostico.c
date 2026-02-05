@@ -21,7 +21,7 @@ typedef struct lt{
 }lt;
 
 int funcion(lt *plt)
-{
+{     
     // printf("tamaño en bytes: %ld \n", sizeof(plt));
     int i=1;
     while(plt!=NULL)
