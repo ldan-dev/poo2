@@ -1,0 +1,232 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+
+package com.ldan_dev.clase23_03;
+ 
+import java.awt.*;
+import java.util.ArrayList;
+import javax.swing.*;
+ 
+public class SistemaTransporteUI extends JFrame {
+ 
+    private final JPanel panelContenido;
+    private final ArrayList<Vehiculo> listaVehiculos = new ArrayList<>();
+ 
+    public SistemaTransporteUI() {
+        setTitle("Sistema de Transporte");
+        setSize(900, 600);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout());
+ 
+        //configuracion del panel lateral
+        JPanel menu = new JPanel();
+        menu.setLayout(new GridLayout(8, 1));
+        menu.setBackground(new Color(40, 40, 40));
+ 
+        String[] opciones = {
+            "Vehículos", "Operadores", "Viajes",
+            "Combustible", "Mantenimiento",
+            "Reportes", "Usuarios", "Salir"
+        };
+ 
+        for (String op : opciones) {
+            JButton btn = new JButton(op);
+            btn.setForeground(Color.WHITE);
+            btn.setBackground(new Color(60, 60, 60));
+            btn.setFocusPainted(false);
+ 
+            btn.addActionListener(e -> cargarVista(op));
+            menu.add(btn);
+        }
+ 
+        // configuracion del panel principal
+        panelContenido = new JPanel(new BorderLayout());
+ 
+        JLabel bienvenida = new JLabel("Bienvenido al Sistema", JLabel.CENTER);
+        bienvenida.setFont(new Font("Arial", Font.BOLD, 24));
+        panelContenido.add(bienvenida, BorderLayout.CENTER);
+ 
+        add(menu, BorderLayout.WEST);
+        add(panelContenido, BorderLayout.CENTER);
+    }
+ 
+    // cambio de visyaas
+    private void cargarVista(String opcion) {
+        panelContenido.removeAll();
+ 
+        if (opcion.equals("Vehículos")) {
+            mostrarModuloVehiculos();
+        } else {
+            JLabel label = new JLabel("Módulo: " + opcion, JLabel.CENTER);
+            label.setFont(new Font("Arial", Font.BOLD, 20));
+            panelContenido.add(label, BorderLayout.CENTER);
+        }
+ 
+        if (opcion.equals("Salir")) {
+            System.exit(0);
+        }
+ 
+        panelContenido.revalidate();
+        panelContenido.repaint();
+    }
+ 
+    // modulo de vehiculos
+    private void mostrarModuloVehiculos() {
+        JPanel panelFormulario = new JPanel(new GridLayout(8, 2, 10, 10));
+        panelFormulario.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+
+        JTextField txtMarca = new JTextField();
+        JTextField txtModelo = new JTextField();
+        JTextField txtKilometraje = new JTextField();
+        JTextField txtRendimiento = new JTextField();
+        JTextField txtOperador = new JTextField();
+
+        JComboBox<String> cmbCombustible = new JComboBox<>(new String[]{
+            Constantes.COMBUSTIBLE_GASOLINA,
+            Constantes.COMBUSTIBLE_DIESEL,
+            Constantes.COMBUSTIBLE_HIBRIDO
+        });
+
+        JButton btnGuardar = new JButton("Guardar en CSV");
+        JButton btnLimpiar = new JButton("Limpiar");
+        JButton btnVerOperador = new JButton("Ver operador");
+
+        panelFormulario.add(new JLabel("Marca:"));
+        panelFormulario.add(txtMarca);
+
+        panelFormulario.add(new JLabel("Modelo del auto:"));
+        panelFormulario.add(txtModelo);
+
+        panelFormulario.add(new JLabel("Kilometraje:"));
+        panelFormulario.add(txtKilometraje);
+
+        panelFormulario.add(new JLabel("Rendimiento (km/l):"));
+        panelFormulario.add(txtRendimiento);
+
+        panelFormulario.add(new JLabel("Persona que lo opera:"));
+        panelFormulario.add(txtOperador);
+
+        panelFormulario.add(new JLabel("Combustible:"));
+        panelFormulario.add(cmbCombustible);
+
+        panelFormulario.add(btnGuardar);
+        panelFormulario.add(btnLimpiar);
+
+        panelFormulario.add(new JLabel("Consultar operador:"));
+        panelFormulario.add(btnVerOperador);
+
+        JTextArea areaResultado = new JTextArea();
+        areaResultado.setEditable(false);
+        areaResultado.setFont(new Font("Monospaced", Font.PLAIN, 13));
+        areaResultado.setBorder(BorderFactory.createTitledBorder("Resultado"));
+
+        ArchivoService archivoService = new ArchivoService();
+        Validador validador = new Validador();
+        OperadorService operadorService = new OperadorService();
+
+        btnGuardar.addActionListener(e -> {
+            String marca = txtMarca.getText().trim();
+            String modelo = txtModelo.getText().trim();
+            String kilometrajeTexto = txtKilometraje.getText().trim();
+            String rendimientoTexto = txtRendimiento.getText().trim();
+            String operador = txtOperador.getText().trim();
+            String combustible = cmbCombustible.getSelectedItem().toString();
+
+            if (validador.camposVacios(marca, modelo, kilometrajeTexto, rendimientoTexto, operador)) {
+                JOptionPane.showMessageDialog(this, "Todos los campos son obligatorios.");
+                return;
+            }
+
+            if (!validador.esTextoValido(marca) || !validador.esTextoValido(modelo) || !validador.esTextoValido(operador)) {
+                JOptionPane.showMessageDialog(this, "Marca, modelo y operador deben contener al menos 2 caracteres.");
+                return;
+            }
+
+            if (!validador.esNumeroValido(kilometrajeTexto) || !validador.esNumeroValido(rendimientoTexto)) {
+                JOptionPane.showMessageDialog(this, "Kilometraje y rendimiento deben ser valores numéricos.");
+                return;
+            }
+
+            double kilometraje = Double.parseDouble(kilometrajeTexto);
+            double rendimiento = Double.parseDouble(rendimientoTexto);
+
+            if (!validador.esKilometrajeValido(kilometraje) || !validador.esRendimientoValido(rendimiento)) {
+                JOptionPane.showMessageDialog(this, "Verifica que kilometraje sea mayor o igual a 0 y rendimiento mayor a 0.");
+                return;
+            }
+
+            Vehiculo vehiculo = new Vehiculo(marca, modelo, kilometraje, rendimiento, operador, combustible);
+
+            try {
+                archivoService.guardarVehiculo(vehiculo);
+                areaResultado.append("Registro almacenado en CSV\n");
+                areaResultado.append(vehiculo.mostrarResumen(true) + "\n");
+                areaResultado.append("Combustible: " + vehiculo.getCombustible() + "\n");
+                areaResultado.append("Costo estimado con $24.50/l: $" +
+                        String.format("%.2f", vehiculo.calcularCostoCombustible(24.50)) + "\n");
+                areaResultado.append("---------------------------------------------\n");
+                
+                txtMarca.setText("");
+                txtModelo.setText("");
+                txtKilometraje.setText("");
+                txtRendimiento.setText("");
+                txtOperador.setText("");
+                cmbCombustible.setSelectedIndex(0);
+                txtMarca.requestFocus();
+                
+                JOptionPane.showMessageDialog(this, Constantes.MENSAJE_EXITO);
+            } catch (java.io.IOException ex) {
+                JOptionPane.showMessageDialog(this, Constantes.MENSAJE_ERROR + "\n" + ex.getMessage());
+            }
+        });
+
+        btnLimpiar.addActionListener(e -> {
+            txtMarca.setText("");
+            txtModelo.setText("");
+            txtKilometraje.setText("");
+            txtRendimiento.setText("");
+            txtOperador.setText("");
+            cmbCombustible.setSelectedIndex(0);
+            txtMarca.requestFocus();
+        });
+
+        btnVerOperador.addActionListener(e -> {
+            String nombreOperador = txtOperador.getText().trim();
+
+            if (nombreOperador.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Debes escribir el nombre del operador para consultarlo.");
+                return;
+            }
+
+            Operador op = operadorService.buscarOperadorPorNombre(nombreOperador);
+
+            if (op != null) {
+                VentanaOperador ventanaOperador = new VentanaOperador(op);
+                ventanaOperador.setVisible(true);
+            } else {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "No se encontró información del operador en el archivo Excel.",
+                    "Operador no encontrado",
+                    JOptionPane.ERROR_MESSAGE
+                );
+            }
+        });
+
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.add(panelFormulario, BorderLayout.NORTH);
+        panel.add(new JScrollPane(areaResultado), BorderLayout.CENTER);
+
+        panelContenido.add(panel, BorderLayout.CENTER);
+    }
+ 
+    // ---------------- MAIN ----------------
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            new SistemaTransporteUI().setVisible(true);
+        });
+    }
+}
