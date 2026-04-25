@@ -10,12 +10,14 @@ public final class Constantes {
     public static final String ARCHIVO_VIAJES_EXCEL = RUTA_BASE_PROYECTO + File.separator + "viajes.xlsx";
     public static final String ARCHIVO_COMBUSTIBLE_EXCEL = RUTA_BASE_PROYECTO + File.separator + "combustible.xlsx";
     public static final String ARCHIVO_MANTENIMIENTO_EXCEL = RUTA_BASE_PROYECTO + File.separator + "mantenimiento.xlsx";
+    public static final String ARCHIVO_USUARIOS_EXCEL = RUTA_BASE_PROYECTO + File.separator + "usuarios.xlsx";
     public static final String ARCHIVO_REPORTE_TXT = RUTA_BASE_PROYECTO + File.separator + "reporte_general.txt";
     public static final String HOJA_VEHICULOS = "Registros";
     public static final String HOJA_OPERADORES = "Operadores";
     public static final String HOJA_VIAJES = "Viajes";
     public static final String HOJA_COMBUSTIBLE = "Combustible";
     public static final String HOJA_MANTENIMIENTO = "Mantenimiento";
+    public static final String HOJA_USUARIOS = "Usuarios";
     public static final String CARPETA_FOTOS_OPERADORES = RUTA_BASE_PROYECTO + File.separator + "operadores";
     public static final String TITULO_VENTANA = "Registro de Vehículos";
     public static final String MENSAJE_EXITO = "Registro guardado correctamente.";
@@ -28,6 +30,8 @@ public final class Constantes {
     public static final String MENSAJE_COMBUSTIBLE_ERROR = "Ocurrió un error al guardar el combustible.";
     public static final String MENSAJE_MANTENIMIENTO_EXITO = "Mantenimiento guardado correctamente.";
     public static final String MENSAJE_MANTENIMIENTO_ERROR = "Ocurrió un error al guardar el mantenimiento.";
+    public static final String MENSAJE_USUARIO_EXITO = "Usuario guardado correctamente.";
+    public static final String MENSAJE_USUARIO_ERROR = "Ocurrió un error al guardar el usuario.";
     public static final String MENSAJE_REPORTE_EXITO = "Reporte exportado correctamente.";
     public static final String MENSAJE_REPORTE_ERROR = "Ocurrió un error al generar el reporte.";
     public static final String COMBUSTIBLE_GASOLINA = "Gasolina";

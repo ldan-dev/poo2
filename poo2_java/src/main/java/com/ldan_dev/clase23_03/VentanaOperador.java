@@ -132,7 +132,7 @@ public class VentanaOperador extends JPanel {
 
         areaResultado = new JTextArea();
         areaResultado.setEditable(false);
-        areaResultado.setFont(new Font("Monospaced", Font.PLAIN, 18));
+        areaResultado.setFont(new Font("Monospaced", Font.PLAIN, 22));
         areaResultado.setBorder(BorderFactory.createTitledBorder("Resultado"));
 
         JPanel panelSuperior = new JPanel(new BorderLayout(10, 10));

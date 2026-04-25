@@ -18,7 +18,7 @@ public class SistemaTransporteUI extends JFrame {
  
     public SistemaTransporteUI() {
         setTitle("Sistema de Transporte");
-        setSize(1540, 950);
+        setSize(1540, 1150);
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
@@ -90,6 +90,9 @@ public class SistemaTransporteUI extends JFrame {
         } else if (opcion.equals("Reportes")) {
             JPanel panelReportes = new VentanaReportes();
             panelContenido.add(panelReportes, BorderLayout.CENTER);
+        } else if (opcion.equals("Usuarios")) {
+            JPanel panelUsuarios = new VentanaUsuarios();
+            panelContenido.add(panelUsuarios, BorderLayout.CENTER);
         } else {
             JLabel label = new JLabel("Módulo: " + opcion, JLabel.CENTER);
             label.setFont(new Font("SansSerif", Font.BOLD, 22));
@@ -181,7 +184,7 @@ public class SistemaTransporteUI extends JFrame {
 
         JTextArea areaResultado = new JTextArea();
         areaResultado.setEditable(false);
-        areaResultado.setFont(new Font("Monospaced", Font.PLAIN, 18));
+        areaResultado.setFont(new Font("Monospaced", Font.PLAIN, 22));
         areaResultado.setBorder(BorderFactory.createTitledBorder("Resultado"));
 
         ArchivoService archivoService = new ArchivoService();

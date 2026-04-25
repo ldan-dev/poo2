@@ -64,7 +64,7 @@ public class VentanaReportes extends JPanel {
 
         areaDetalle = new JTextArea();
         areaDetalle.setEditable(false);
-        areaDetalle.setFont(new Font("Monospaced", Font.PLAIN, 17));
+        areaDetalle.setFont(new Font("Monospaced", Font.PLAIN, 22));
         areaDetalle.setBorder(BorderFactory.createTitledBorder("Detalle"));
 
         JButton btnActualizar = new JButton("Actualizar");
