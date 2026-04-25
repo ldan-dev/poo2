@@ -1,0 +1,21 @@
+RESUMEN GENERAL
+Vehiculos: 6
+Operadores: 16 (con foto: 1)
+Viajes: 2
+Combustible: 2
+Mantenimientos: 1
+Ingresos por viajes: $23900.00
+Gasto en combustible: $1676.50
+Gasto en mantenimiento: $100.00
+Balance operativo: $22123.50
+
+ULTIMOS VIAJES
+#2 | 2026-04-24 | Valle de Santiago -> Abasolo | Elena Cruz | ññññ 2006 | Total: $23400.00
+#1 | 2026-04-24 | Irapuato -> Salamanca | Fulano | 12 | Total: $500.00
+
+ULTIMOS REGISTROS DE COMBUSTIBLE
+#2 | 2026-04-24 | Nissan Marcherati | Ana Lopez | Híbrido | 45.00 L | $1201.50
+#1 | 2026-04-24 | Chevy pop | rayo macuin | Híbrido | 19.00 L | $475.00
+
+ULTIMOS MANTENIMIENTOS
+#1 | 2026-04-24 | Nissan Marcherati | Ana Lopez | Correctivo | $100.00

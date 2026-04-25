@@ -10,6 +10,7 @@ public final class Constantes {
     public static final String ARCHIVO_VIAJES_EXCEL = RUTA_BASE_PROYECTO + File.separator + "viajes.xlsx";
     public static final String ARCHIVO_COMBUSTIBLE_EXCEL = RUTA_BASE_PROYECTO + File.separator + "combustible.xlsx";
     public static final String ARCHIVO_MANTENIMIENTO_EXCEL = RUTA_BASE_PROYECTO + File.separator + "mantenimiento.xlsx";
+    public static final String ARCHIVO_REPORTE_TXT = RUTA_BASE_PROYECTO + File.separator + "reporte_general.txt";
     public static final String HOJA_VEHICULOS = "Registros";
     public static final String HOJA_OPERADORES = "Operadores";
     public static final String HOJA_VIAJES = "Viajes";
@@ -27,6 +28,8 @@ public final class Constantes {
     public static final String MENSAJE_COMBUSTIBLE_ERROR = "Ocurrió un error al guardar el combustible.";
     public static final String MENSAJE_MANTENIMIENTO_EXITO = "Mantenimiento guardado correctamente.";
     public static final String MENSAJE_MANTENIMIENTO_ERROR = "Ocurrió un error al guardar el mantenimiento.";
+    public static final String MENSAJE_REPORTE_EXITO = "Reporte exportado correctamente.";
+    public static final String MENSAJE_REPORTE_ERROR = "Ocurrió un error al generar el reporte.";
     public static final String COMBUSTIBLE_GASOLINA = "Gasolina";
     public static final String COMBUSTIBLE_DIESEL = "Diésel";
     public static final String COMBUSTIBLE_HIBRIDO = "Híbrido";
