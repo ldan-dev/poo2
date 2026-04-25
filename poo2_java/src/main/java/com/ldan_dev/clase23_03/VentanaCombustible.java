@@ -6,9 +6,9 @@ import java.awt.GridLayout;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import javax.swing.JComboBox;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
-import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -20,21 +20,29 @@ public class VentanaCombustible extends JPanel {
 
     private final CombustibleService combustibleService;
     private final Validador validador;
+    private final ArchivoService archivoService;
+    private final OperadorService operadorService;
 
     private JTextField txtId;
     private JTextField txtFecha;
-    private JTextField txtVehiculo;
-    private JTextField txtOperador;
+    private JComboBox<String> cmbVehiculo;
+    private JComboBox<String> cmbOperador;
     private JComboBox<String> cmbTipo;
     private JTextField txtLitros;
     private JTextField txtPrecioLitro;
     private JTextField txtBuscarId;
     private JTextArea areaResultado;
 
+    private static final String PLACEHOLDER_OPERADOR = "Seleccione un operador";
+    private static final String PLACEHOLDER_VEHICULO = "Seleccione un vehículo";
+
     public VentanaCombustible() {
         this.combustibleService = new CombustibleService();
         this.validador = new Validador();
+        this.archivoService = new ArchivoService();
+        this.operadorService = new OperadorService();
         inicializarComponentes();
+        cargarListas();
         cargarSiguienteId();
     }
 
@@ -48,8 +56,8 @@ public class VentanaCombustible extends JPanel {
         txtId = new JTextField();
         txtId.setEditable(false);
         txtFecha = new JTextField(LocalDate.now().toString());
-        txtVehiculo = new JTextField();
-        txtOperador = new JTextField();
+        cmbVehiculo = new JComboBox<>();
+        cmbOperador = new JComboBox<>();
         cmbTipo = new JComboBox<>(new String[] {
             Constantes.COMBUSTIBLE_GASOLINA,
             Constantes.COMBUSTIBLE_DIESEL,
@@ -70,8 +78,8 @@ public class VentanaCombustible extends JPanel {
         aplicarFuente(btnBuscar, fuente);
         txtId.setFont(fuente);
         txtFecha.setFont(fuente);
-        txtVehiculo.setFont(fuente);
-        txtOperador.setFont(fuente);
+        cmbVehiculo.setFont(fuente);
+        cmbOperador.setFont(fuente);
         cmbTipo.setFont(fuente);
         txtLitros.setFont(fuente);
         txtPrecioLitro.setFont(fuente);
@@ -82,9 +90,9 @@ public class VentanaCombustible extends JPanel {
         panelFormulario.add(new JLabel("Fecha (YYYY-MM-DD):"));
         panelFormulario.add(txtFecha);
         panelFormulario.add(new JLabel("Vehículo:"));
-        panelFormulario.add(txtVehiculo);
+        panelFormulario.add(cmbVehiculo);
         panelFormulario.add(new JLabel("Operador:"));
-        panelFormulario.add(txtOperador);
+        panelFormulario.add(cmbOperador);
         panelFormulario.add(new JLabel("Tipo de combustible:"));
         panelFormulario.add(cmbTipo);
         panelFormulario.add(new JLabel("Litros:"));
@@ -123,15 +131,31 @@ public class VentanaCombustible extends JPanel {
         btnBuscar.addActionListener(e -> buscarRegistro());
     }
 
+    private void cargarListas() {
+        cmbVehiculo.removeAllItems();
+        cmbVehiculo.addItem(PLACEHOLDER_VEHICULO);
+        for (String vehiculo : archivoService.obtenerVehiculosRegistrados()) {
+            cmbVehiculo.addItem(vehiculo);
+        }
+        cmbVehiculo.setSelectedIndex(0);
+
+        cmbOperador.removeAllItems();
+        cmbOperador.addItem(PLACEHOLDER_OPERADOR);
+        for (String operador : operadorService.obtenerOperadoresRegistrados()) {
+            cmbOperador.addItem(operador);
+        }
+        cmbOperador.setSelectedIndex(0);
+    }
+
     private void guardarRegistro() {
         String fecha = txtFecha.getText().trim();
-        String vehiculo = txtVehiculo.getText().trim();
-        String operador = txtOperador.getText().trim();
+        String vehiculo = cmbVehiculo.getSelectedItem() != null ? cmbVehiculo.getSelectedItem().toString() : "";
+        String operador = cmbOperador.getSelectedItem() != null ? cmbOperador.getSelectedItem().toString() : "";
         String tipo = cmbTipo.getSelectedItem().toString();
         String litrosTexto = txtLitros.getText().trim();
         String precioTexto = txtPrecioLitro.getText().trim();
 
-        if (validador.camposVacios(fecha, vehiculo, operador, tipo, litrosTexto, precioTexto)) {
+        if (validador.camposVacios(fecha, tipo, litrosTexto, precioTexto)) {
             mostrarMensaje("Todos los campos son obligatorios.");
             return;
         }
@@ -143,8 +167,8 @@ public class VentanaCombustible extends JPanel {
             return;
         }
 
-        if (!validador.esTextoValido(vehiculo) || !validador.esTextoValido(operador)) {
-            mostrarMensaje("Vehículo y operador deben contener al menos 2 caracteres.");
+        if (!ListaOpcionesUtil.seleccionValida(cmbVehiculo, PLACEHOLDER_VEHICULO) || !ListaOpcionesUtil.seleccionValida(cmbOperador, PLACEHOLDER_OPERADOR)) {
+            mostrarMensaje("Debes seleccionar un vehículo y un operador registrados.");
             return;
         }
 
@@ -200,8 +224,8 @@ public class VentanaCombustible extends JPanel {
     private void mostrarEnFormulario(Combustible combustible) {
         txtId.setText(String.valueOf(combustible.getId()));
         txtFecha.setText(combustible.getFecha());
-        txtVehiculo.setText(combustible.getVehiculo());
-        txtOperador.setText(combustible.getOperador());
+        ListaOpcionesUtil.seleccionarOAgregar(cmbVehiculo, combustible.getVehiculo());
+        ListaOpcionesUtil.seleccionarOAgregar(cmbOperador, combustible.getOperador());
         cmbTipo.setSelectedItem(combustible.getTipoCombustible());
         txtLitros.setText(String.valueOf(combustible.getLitros()));
         txtPrecioLitro.setText(String.valueOf(combustible.getPrecioLitro()));
@@ -229,8 +253,8 @@ public class VentanaCombustible extends JPanel {
 
     private void limpiarCampos(boolean limpiarResultado) {
         txtFecha.setText(LocalDate.now().toString());
-        txtVehiculo.setText("");
-        txtOperador.setText("");
+        cmbVehiculo.setSelectedIndex(0);
+        cmbOperador.setSelectedIndex(0);
         cmbTipo.setSelectedIndex(0);
         txtLitros.setText("");
         txtPrecioLitro.setText("");

@@ -7,6 +7,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.Row;
@@ -17,6 +20,41 @@ public class OperadorService {
 
     private static final String ARCHIVO_OPERADORES = Constantes.ARCHIVO_OPERADORES_EXCEL;
     private static final String HOJA_OPERADORES = Constantes.HOJA_OPERADORES;
+
+    public List<String> obtenerOperadoresRegistrados() {
+        List<String> operadores = new ArrayList<>();
+        File archivo = new File(ARCHIVO_OPERADORES);
+
+        if (!archivo.exists()) {
+            return operadores;
+        }
+
+        try (FileInputStream fis = new FileInputStream(archivo);
+             XSSFWorkbook workbook = new XSSFWorkbook(fis)) {
+            Sheet hoja = workbook.getSheet(HOJA_OPERADORES);
+            if (hoja == null) {
+                return operadores;
+            }
+
+            DataFormatter formatter = new DataFormatter();
+            for (int i = 1; i <= hoja.getLastRowNum(); i++) {
+                Row fila = hoja.getRow(i);
+                if (fila == null) {
+                    continue;
+                }
+
+                String nombre = formatter.formatCellValue(fila.getCell(1)).trim();
+                if (!nombre.isEmpty()) {
+                    operadores.add(nombre);
+                }
+            }
+        } catch (IOException e) {
+            return operadores;
+        }
+
+        Collections.sort(operadores, String.CASE_INSENSITIVE_ORDER);
+        return operadores;
+    }
 
     public void guardarOperador(Operador operador) throws IOException {
         File archivo = new File(ARCHIVO_OPERADORES);

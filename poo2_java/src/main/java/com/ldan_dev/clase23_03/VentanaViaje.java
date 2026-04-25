@@ -6,6 +6,7 @@ import java.awt.GridLayout;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import javax.swing.JComboBox;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -19,22 +20,30 @@ public class VentanaViaje extends JPanel {
 
     private final ViajeService viajeService;
     private final Validador validador;
+    private final ArchivoService archivoService;
+    private final OperadorService operadorService;
 
     private JTextField txtId;
     private JTextField txtFecha;
     private JTextField txtOrigen;
     private JTextField txtDestino;
-    private JTextField txtOperador;
-    private JTextField txtVehiculo;
+    private JComboBox<String> cmbOperador;
+    private JComboBox<String> cmbVehiculo;
     private JTextField txtDistancia;
     private JTextField txtTarifa;
     private JTextField txtBuscarId;
     private JTextArea areaResultado;
 
+    private static final String PLACEHOLDER_OPERADOR = "Seleccione un operador";
+    private static final String PLACEHOLDER_VEHICULO = "Seleccione un vehículo";
+
     public VentanaViaje() {
         this.viajeService = new ViajeService();
         this.validador = new Validador();
+        this.archivoService = new ArchivoService();
+        this.operadorService = new OperadorService();
         inicializarComponentes();
+        cargarListas();
         cargarSiguienteId();
     }
 
@@ -50,8 +59,8 @@ public class VentanaViaje extends JPanel {
         txtFecha = new JTextField(LocalDate.now().toString());
         txtOrigen = new JTextField();
         txtDestino = new JTextField();
-        txtOperador = new JTextField();
-        txtVehiculo = new JTextField();
+        cmbOperador = new JComboBox<>();
+        cmbVehiculo = new JComboBox<>();
         txtDistancia = new JTextField();
         txtTarifa = new JTextField();
         txtBuscarId = new JTextField();
@@ -69,8 +78,8 @@ public class VentanaViaje extends JPanel {
         txtFecha.setFont(fuente);
         txtOrigen.setFont(fuente);
         txtDestino.setFont(fuente);
-        txtOperador.setFont(fuente);
-        txtVehiculo.setFont(fuente);
+        cmbOperador.setFont(fuente);
+        cmbVehiculo.setFont(fuente);
         txtDistancia.setFont(fuente);
         txtTarifa.setFont(fuente);
         txtBuscarId.setFont(fuente);
@@ -84,9 +93,9 @@ public class VentanaViaje extends JPanel {
         panelFormulario.add(new JLabel("Destino:"));
         panelFormulario.add(txtDestino);
         panelFormulario.add(new JLabel("Operador:"));
-        panelFormulario.add(txtOperador);
+        panelFormulario.add(cmbOperador);
         panelFormulario.add(new JLabel("Vehículo:"));
-        panelFormulario.add(txtVehiculo);
+        panelFormulario.add(cmbVehiculo);
         panelFormulario.add(new JLabel("Distancia (km):"));
         panelFormulario.add(txtDistancia);
         panelFormulario.add(new JLabel("Tarifa por km:"));
@@ -123,16 +132,32 @@ public class VentanaViaje extends JPanel {
         btnBuscar.addActionListener(e -> buscarViaje());
     }
 
+    private void cargarListas() {
+        cmbOperador.removeAllItems();
+        cmbOperador.addItem(PLACEHOLDER_OPERADOR);
+        for (String operador : operadorService.obtenerOperadoresRegistrados()) {
+            cmbOperador.addItem(operador);
+        }
+        cmbOperador.setSelectedIndex(0);
+
+        cmbVehiculo.removeAllItems();
+        cmbVehiculo.addItem(PLACEHOLDER_VEHICULO);
+        for (String vehiculo : archivoService.obtenerVehiculosRegistrados()) {
+            cmbVehiculo.addItem(vehiculo);
+        }
+        cmbVehiculo.setSelectedIndex(0);
+    }
+
     private void guardarViaje() {
         String fecha = txtFecha.getText().trim();
         String origen = txtOrigen.getText().trim();
         String destino = txtDestino.getText().trim();
-        String operador = txtOperador.getText().trim();
-        String vehiculo = txtVehiculo.getText().trim();
+        String operador = cmbOperador.getSelectedItem() != null ? cmbOperador.getSelectedItem().toString() : "";
+        String vehiculo = cmbVehiculo.getSelectedItem() != null ? cmbVehiculo.getSelectedItem().toString() : "";
         String distanciaTexto = txtDistancia.getText().trim();
         String tarifaTexto = txtTarifa.getText().trim();
 
-        if (validador.camposVacios(fecha, origen, destino, operador, vehiculo, distanciaTexto, tarifaTexto)) {
+        if (validador.camposVacios(fecha, origen, destino, distanciaTexto, tarifaTexto)) {
             mostrarMensaje("Todos los campos son obligatorios.");
             return;
         }
@@ -144,8 +169,13 @@ public class VentanaViaje extends JPanel {
             return;
         }
 
-        if (!validador.esTextoValido(origen) || !validador.esTextoValido(destino) || !validador.esTextoValido(operador) || !validador.esTextoValido(vehiculo)) {
-            mostrarMensaje("Origen, destino, operador y vehículo deben contener al menos 2 caracteres.");
+        if (!validador.esTextoValido(origen) || !validador.esTextoValido(destino)) {
+            mostrarMensaje("Origen y destino deben contener al menos 2 caracteres.");
+            return;
+        }
+
+        if (!ListaOpcionesUtil.seleccionValida(cmbOperador, PLACEHOLDER_OPERADOR) || !ListaOpcionesUtil.seleccionValida(cmbVehiculo, PLACEHOLDER_VEHICULO)) {
+            mostrarMensaje("Debes seleccionar un operador y un vehículo registrados.");
             return;
         }
 
@@ -203,8 +233,8 @@ public class VentanaViaje extends JPanel {
         txtFecha.setText(viaje.getFecha());
         txtOrigen.setText(viaje.getOrigen());
         txtDestino.setText(viaje.getDestino());
-        txtOperador.setText(viaje.getOperador());
-        txtVehiculo.setText(viaje.getVehiculo());
+        ListaOpcionesUtil.seleccionarOAgregar(cmbOperador, viaje.getOperador());
+        ListaOpcionesUtil.seleccionarOAgregar(cmbVehiculo, viaje.getVehiculo());
         txtDistancia.setText(String.valueOf(viaje.getDistanciaKm()));
         txtTarifa.setText(String.valueOf(viaje.getTarifaPorKm()));
         txtBuscarId.setText(String.valueOf(viaje.getId()));
@@ -234,8 +264,8 @@ public class VentanaViaje extends JPanel {
         txtFecha.setText(LocalDate.now().toString());
         txtOrigen.setText("");
         txtDestino.setText("");
-        txtOperador.setText("");
-        txtVehiculo.setText("");
+        cmbOperador.setSelectedIndex(0);
+        cmbVehiculo.setSelectedIndex(0);
         txtDistancia.setText("");
         txtTarifa.setText("");
         txtBuscarId.setText("");

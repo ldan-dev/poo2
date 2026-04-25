@@ -84,6 +84,9 @@ public class SistemaTransporteUI extends JFrame {
         } else if (opcion.equals("Combustible")) {
             JPanel panelCombustible = new VentanaCombustible();
             panelContenido.add(panelCombustible, BorderLayout.CENTER);
+        } else if (opcion.equals("Mantenimiento")) {
+            JPanel panelMantenimiento = new VentanaMantenimiento();
+            panelContenido.add(panelMantenimiento, BorderLayout.CENTER);
         } else {
             JLabel label = new JLabel("Módulo: " + opcion, JLabel.CENTER);
             label.setFont(new Font("SansSerif", Font.BOLD, 22));
@@ -117,7 +120,7 @@ public class SistemaTransporteUI extends JFrame {
         JTextField txtModelo = new JTextField();
         JTextField txtKilometraje = new JTextField();
         JTextField txtRendimiento = new JTextField();
-        JTextField txtOperador = new JTextField();
+        JComboBox<String> cmbOperador = new JComboBox<>();
 
         JComboBox<String> cmbCombustible = new JComboBox<>(new String[]{
             Constantes.COMBUSTIBLE_GASOLINA,
@@ -131,13 +134,19 @@ public class SistemaTransporteUI extends JFrame {
 
         Font fuente = new Font("SansSerif", Font.PLAIN, 18);
         Font fuenteTitulo = new Font("SansSerif", Font.BOLD, 20);
+        OperadorService operadorService = new OperadorService();
+
+        cmbOperador.addItem("Seleccione un operador");
+        for (String nombreOperador : operadorService.obtenerOperadoresRegistrados()) {
+            cmbOperador.addItem(nombreOperador);
+        }
 
         panelFormulario.setFont(fuente);
         txtMarca.setFont(fuente);
         txtModelo.setFont(fuente);
         txtKilometraje.setFont(fuente);
         txtRendimiento.setFont(fuente);
-        txtOperador.setFont(fuente);
+        cmbOperador.setFont(fuente);
         cmbCombustible.setFont(fuente);
         btnGuardar.setFont(fuente);
         btnLimpiar.setFont(fuente);
@@ -156,7 +165,7 @@ public class SistemaTransporteUI extends JFrame {
         panelFormulario.add(txtRendimiento);
 
         panelFormulario.add(new JLabel("Persona que lo opera:"));
-        panelFormulario.add(txtOperador);
+        panelFormulario.add(cmbOperador);
 
         panelFormulario.add(new JLabel("Combustible:"));
         panelFormulario.add(cmbCombustible);
@@ -174,23 +183,27 @@ public class SistemaTransporteUI extends JFrame {
 
         ArchivoService archivoService = new ArchivoService();
         Validador validador = new Validador();
-        OperadorService operadorService = new OperadorService();
 
         btnGuardar.addActionListener(e -> {
             String marca = txtMarca.getText().trim();
             String modelo = txtModelo.getText().trim();
             String kilometrajeTexto = txtKilometraje.getText().trim();
             String rendimientoTexto = txtRendimiento.getText().trim();
-            String operador = txtOperador.getText().trim();
+            String operador = cmbOperador.getSelectedItem() != null ? cmbOperador.getSelectedItem().toString() : "";
             String combustible = cmbCombustible.getSelectedItem().toString();
 
-            if (validador.camposVacios(marca, modelo, kilometrajeTexto, rendimientoTexto, operador)) {
+            if (validador.camposVacios(marca, modelo, kilometrajeTexto, rendimientoTexto)) {
                 JOptionPane.showMessageDialog(this, "Todos los campos son obligatorios.");
                 return;
             }
 
-            if (!validador.esTextoValido(marca) || !validador.esTextoValido(modelo) || !validador.esTextoValido(operador)) {
-                JOptionPane.showMessageDialog(this, "Marca, modelo y operador deben contener al menos 2 caracteres.");
+            if (!validador.esTextoValido(marca) || !validador.esTextoValido(modelo)) {
+                JOptionPane.showMessageDialog(this, "Marca y modelo deben contener al menos 2 caracteres.");
+                return;
+            }
+
+            if (cmbOperador.getSelectedIndex() <= 0) {
+                JOptionPane.showMessageDialog(this, "Debes seleccionar un operador registrado.");
                 return;
             }
 
@@ -222,7 +235,7 @@ public class SistemaTransporteUI extends JFrame {
                 txtModelo.setText("");
                 txtKilometraje.setText("");
                 txtRendimiento.setText("");
-                txtOperador.setText("");
+                cmbOperador.setSelectedIndex(0);
                 cmbCombustible.setSelectedIndex(0);
                 txtMarca.requestFocus();
                 
@@ -237,16 +250,16 @@ public class SistemaTransporteUI extends JFrame {
             txtModelo.setText("");
             txtKilometraje.setText("");
             txtRendimiento.setText("");
-            txtOperador.setText("");
+            cmbOperador.setSelectedIndex(0);
             cmbCombustible.setSelectedIndex(0);
             txtMarca.requestFocus();
         });
 
         btnVerOperador.addActionListener(e -> {
-            String nombreOperador = txtOperador.getText().trim();
+            String nombreOperador = cmbOperador.getSelectedItem() != null ? cmbOperador.getSelectedItem().toString() : "";
 
-            if (nombreOperador.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Debes escribir el nombre del operador para consultarlo.");
+            if (nombreOperador.isEmpty() || nombreOperador.equals("Seleccione un operador")) {
+                JOptionPane.showMessageDialog(this, "Debes seleccionar un operador para consultarlo.");
                 return;
             }
 
