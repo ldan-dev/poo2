@@ -1,12 +1,20 @@
 package com.ldan_dev.clase23_03;
 
+import java.io.File;
 
 public final class Constantes {
-    public static final String NOMBRE_ARCHIVO = "vehiculos.xlsx";
-    public static final String NOMBRE_HOJA = "Registros";
+    public static final String RUTA_BASE_PROYECTO = System.getProperty("user.dir", ".");
+    public static final String ARCHIVO_VEHICULOS_CSV = RUTA_BASE_PROYECTO + File.separator + "vehiculos_simple.csv";
+    public static final String ARCHIVO_VEHICULOS_EXCEL = RUTA_BASE_PROYECTO + File.separator + "vehiculos.xlsx";
+    public static final String ARCHIVO_OPERADORES_EXCEL = RUTA_BASE_PROYECTO + File.separator + "operadores.xlsx";
+    public static final String HOJA_VEHICULOS = "Registros";
+    public static final String HOJA_OPERADORES = "Operadores";
+    public static final String CARPETA_FOTOS_OPERADORES = RUTA_BASE_PROYECTO + File.separator + "operadores";
     public static final String TITULO_VENTANA = "Registro de Vehículos";
     public static final String MENSAJE_EXITO = "Registro guardado correctamente.";
     public static final String MENSAJE_ERROR = "Ocurrió un error al procesar la información.";
+    public static final String MENSAJE_OPERADOR_EXITO = "Operador guardado correctamente.";
+    public static final String MENSAJE_OPERADOR_ERROR = "Ocurrió un error al guardar el operador.";
     public static final String COMBUSTIBLE_GASOLINA = "Gasolina";
     public static final String COMBUSTIBLE_DIESEL = "Diésel";
     public static final String COMBUSTIBLE_HIBRIDO = "Híbrido";

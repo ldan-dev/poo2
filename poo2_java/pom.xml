@@ -17,18 +17,6 @@
             <artifactId>flatlaf</artifactId>
             <version>3.5.1</version>
         </dependency>
-        <dependency>
-            <groupId>com.eurodyn.qlack.extras</groupId>
-            <artifactId>Qlack-Extras-TranslationsConverter</artifactId>
-            <version>1.7.4</version>
-            <type>jar</type>
-        </dependency>
-        <dependency>
-            <groupId>com.crealytics</groupId>
-            <artifactId>spark-excel_2.11</artifactId>
-            <version>0.11.1</version>
-            <type>jar</type>
-        </dependency>
         <!-- POI explícito para garantizar AutoCloseable en Workbook -->
         <dependency>
             <groupId>org.apache.poi</groupId>

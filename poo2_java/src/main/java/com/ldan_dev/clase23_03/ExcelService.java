@@ -12,7 +12,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 public class ExcelService {
 
     public void guardarVehiculo(Vehiculo vehiculo) throws IOException {
-        File archivo = new File(Constantes.NOMBRE_ARCHIVO);
+        File archivo = new File(Constantes.ARCHIVO_VEHICULOS_EXCEL);
         Workbook libro;
         Sheet hoja;
 
@@ -20,14 +20,14 @@ public class ExcelService {
             try (FileInputStream entrada = new FileInputStream(archivo)) {
                 libro = new XSSFWorkbook(entrada);
             }
-            hoja = libro.getSheet(Constantes.NOMBRE_HOJA);
+            hoja = libro.getSheet(Constantes.HOJA_VEHICULOS);
             if (hoja == null) {
-                hoja = libro.createSheet(Constantes.NOMBRE_HOJA);
+                hoja = libro.createSheet(Constantes.HOJA_VEHICULOS);
                 crearEncabezados(hoja);
             }
         } else {
             libro = new XSSFWorkbook();
-            hoja = libro.createSheet(Constantes.NOMBRE_HOJA);
+            hoja = libro.createSheet(Constantes.HOJA_VEHICULOS);
             crearEncabezados(hoja);
         }
 

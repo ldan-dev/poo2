@@ -16,7 +16,7 @@ public class SistemaTransporteUI extends JFrame {
  
     public SistemaTransporteUI() {
         setTitle("Sistema de Transporte");
-        setSize(900, 600);
+        setSize(1440, 900);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
@@ -25,6 +25,7 @@ public class SistemaTransporteUI extends JFrame {
         JPanel menu = new JPanel();
         menu.setLayout(new GridLayout(8, 1));
         menu.setBackground(new Color(40, 40, 40));
+        menu.setPreferredSize(new Dimension(230, 0));
  
         String[] opciones = {
             "Vehículos", "Operadores", "Viajes",
@@ -37,6 +38,7 @@ public class SistemaTransporteUI extends JFrame {
             btn.setForeground(Color.WHITE);
             btn.setBackground(new Color(60, 60, 60));
             btn.setFocusPainted(false);
+            btn.setFont(new Font("SansSerif", Font.BOLD, 18));
  
             btn.addActionListener(e -> cargarVista(op));
             menu.add(btn);
@@ -44,9 +46,10 @@ public class SistemaTransporteUI extends JFrame {
  
         // configuracion del panel principal
         panelContenido = new JPanel(new BorderLayout());
+        panelContenido.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
  
         JLabel bienvenida = new JLabel("Bienvenido al Sistema", JLabel.CENTER);
-        bienvenida.setFont(new Font("Arial", Font.BOLD, 24));
+        bienvenida.setFont(new Font("SansSerif", Font.BOLD, 34));
         panelContenido.add(bienvenida, BorderLayout.CENTER);
  
         add(menu, BorderLayout.WEST);
@@ -59,9 +62,12 @@ public class SistemaTransporteUI extends JFrame {
  
         if (opcion.equals("Vehículos")) {
             mostrarModuloVehiculos();
+        } else if (opcion.equals("Operadores")) {
+            JPanel panelOperadores = new VentanaOperador();
+            panelContenido.add(panelOperadores, BorderLayout.CENTER);
         } else {
             JLabel label = new JLabel("Módulo: " + opcion, JLabel.CENTER);
-            label.setFont(new Font("Arial", Font.BOLD, 20));
+            label.setFont(new Font("SansSerif", Font.BOLD, 22));
             panelContenido.add(label, BorderLayout.CENTER);
         }
  
@@ -76,7 +82,7 @@ public class SistemaTransporteUI extends JFrame {
     // modulo de vehiculos
     private void mostrarModuloVehiculos() {
         JPanel panelFormulario = new JPanel(new GridLayout(8, 2, 10, 10));
-        panelFormulario.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+        panelFormulario.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
         JTextField txtMarca = new JTextField();
         JTextField txtModelo = new JTextField();
@@ -93,6 +99,20 @@ public class SistemaTransporteUI extends JFrame {
         JButton btnGuardar = new JButton("Guardar en CSV");
         JButton btnLimpiar = new JButton("Limpiar");
         JButton btnVerOperador = new JButton("Ver operador");
+
+        Font fuente = new Font("SansSerif", Font.PLAIN, 18);
+        Font fuenteTitulo = new Font("SansSerif", Font.BOLD, 20);
+
+        panelFormulario.setFont(fuente);
+        txtMarca.setFont(fuente);
+        txtModelo.setFont(fuente);
+        txtKilometraje.setFont(fuente);
+        txtRendimiento.setFont(fuente);
+        txtOperador.setFont(fuente);
+        cmbCombustible.setFont(fuente);
+        btnGuardar.setFont(fuente);
+        btnLimpiar.setFont(fuente);
+        btnVerOperador.setFont(fuente);
 
         panelFormulario.add(new JLabel("Marca:"));
         panelFormulario.add(txtMarca);
@@ -120,7 +140,7 @@ public class SistemaTransporteUI extends JFrame {
 
         JTextArea areaResultado = new JTextArea();
         areaResultado.setEditable(false);
-        areaResultado.setFont(new Font("Monospaced", Font.PLAIN, 13));
+        areaResultado.setFont(new Font("Monospaced", Font.PLAIN, 18));
         areaResultado.setBorder(BorderFactory.createTitledBorder("Resultado"));
 
         ArchivoService archivoService = new ArchivoService();
@@ -204,8 +224,10 @@ public class SistemaTransporteUI extends JFrame {
             Operador op = operadorService.buscarOperadorPorNombre(nombreOperador);
 
             if (op != null) {
-                VentanaOperador ventanaOperador = new VentanaOperador(op);
-                ventanaOperador.setVisible(true);
+                panelContenido.removeAll();
+                panelContenido.add(new VentanaOperador(op), BorderLayout.CENTER);
+                panelContenido.revalidate();
+                panelContenido.repaint();
             } else {
                 JOptionPane.showMessageDialog(
                     this,
@@ -217,6 +239,7 @@ public class SistemaTransporteUI extends JFrame {
         });
 
         JPanel panel = new JPanel(new BorderLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
         panel.add(panelFormulario, BorderLayout.NORTH);
         panel.add(new JScrollPane(areaResultado), BorderLayout.CENTER);
 

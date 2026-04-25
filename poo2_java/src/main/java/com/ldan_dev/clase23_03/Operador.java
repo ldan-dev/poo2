@@ -7,6 +7,7 @@ public class Operador {
     private String tipoLicencia;
     private int antiguedad;
     private double salario;
+    private String rutaFoto;
 
     public Operador() {
     }
@@ -18,6 +19,11 @@ public class Operador {
         this.tipoLicencia = tipoLicencia;
         this.antiguedad = antiguedad;
         this.salario = salario;
+    }
+
+    public Operador(int id, String nombre, int edad, String tipoLicencia, int antiguedad, double salario, String rutaFoto) {
+        this(id, nombre, edad, tipoLicencia, antiguedad, salario);
+        this.rutaFoto = rutaFoto;
     }
 
     public int getId() {
@@ -66,5 +72,13 @@ public class Operador {
 
     public void setSalario(double salario) {
         this.salario = salario;
+    }
+
+    public String getRutaFoto() {
+        return rutaFoto;
+    }
+
+    public void setRutaFoto(String rutaFoto) {
+        this.rutaFoto = rutaFoto;
     }
 }

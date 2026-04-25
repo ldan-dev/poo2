@@ -2,18 +2,94 @@ package com.ldan_dev.clase23_03;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 public class OperadorService {
 
-    private static final String ARCHIVO_OPERADORES = "operadores.xlsx";
-    private static final String HOJA_OPERADORES = "Operadores";
+    private static final String ARCHIVO_OPERADORES = Constantes.ARCHIVO_OPERADORES_EXCEL;
+    private static final String HOJA_OPERADORES = Constantes.HOJA_OPERADORES;
+
+    public void guardarOperador(Operador operador) throws IOException {
+        File archivo = new File(ARCHIVO_OPERADORES);
+        if (archivo.exists()) {
+            try (FileInputStream entrada = new FileInputStream(archivo);
+                 XSSFWorkbook libro = new XSSFWorkbook(entrada);
+                 FileOutputStream salida = new FileOutputStream(archivo)) {
+                Sheet hoja = libro.getSheet(HOJA_OPERADORES);
+                if (hoja == null) {
+                    hoja = libro.createSheet(HOJA_OPERADORES);
+                    crearEncabezados(hoja);
+                } else {
+                    asegurarEncabezados(hoja);
+                }
+
+                escribirOperadorEnHoja(libro, hoja, operador, salida);
+            }
+        } else {
+            try (XSSFWorkbook libro = new XSSFWorkbook();
+                 FileOutputStream salida = new FileOutputStream(archivo)) {
+                Sheet hoja = libro.createSheet(HOJA_OPERADORES);
+                crearEncabezados(hoja);
+                escribirOperadorEnHoja(libro, hoja, operador, salida);
+            }
+        }
+    }
+
+    public int obtenerSiguienteId() {
+        File archivo = new File(ARCHIVO_OPERADORES);
+        if (!archivo.exists()) {
+            return 1;
+        }
+
+           try (FileInputStream entrada = new FileInputStream(archivo);
+               XSSFWorkbook libro = new XSSFWorkbook(entrada)) {
+            Sheet hoja = libro.getSheet(HOJA_OPERADORES);
+            if (hoja == null) {
+                return 1;
+            }
+
+            DataFormatter formatter = new DataFormatter();
+            for (int i = hoja.getLastRowNum(); i >= 1; i--) {
+                Row fila = hoja.getRow(i);
+                if (fila == null || fila.getCell(0) == null) {
+                    continue;
+                }
+                String valor = formatter.formatCellValue(fila.getCell(0)).trim();
+                if (!valor.isEmpty()) {
+                    return Integer.parseInt(valor) + 1;
+                }
+            }
+        } catch (IOException | NumberFormatException e) {
+            return 1;
+        }
+
+        return 1;
+    }
+
+    public String copiarFotoOperador(File fotoOrigen, String nombreOperador) throws IOException {
+        if (fotoOrigen == null) {
+            return "";
+        }
+
+        File carpetaDestino = new File(Constantes.CARPETA_FOTOS_OPERADORES);
+        if (!carpetaDestino.exists()) {
+            carpetaDestino.mkdirs();
+        }
+
+        String nombreArchivo = limpiarNombreArchivo(nombreOperador) + "_" + System.currentTimeMillis() + obtenerExtension(fotoOrigen.getName());
+        Path destino = new File(carpetaDestino, nombreArchivo).toPath();
+        Files.copy(fotoOrigen.toPath(), destino, StandardCopyOption.REPLACE_EXISTING);
+        return destino.toString();
+    }
 
     public Operador buscarOperadorPorNombre(String nombreBuscado) {
         File archivo = new File(ARCHIVO_OPERADORES);
@@ -23,14 +99,8 @@ public class OperadorService {
             return null;
         }
 
-        Workbook workbook = null;
-        try {
-            FileInputStream fis = new FileInputStream(archivo);
-            try {
-                workbook = new XSSFWorkbook(fis);
-            } finally {
-                try { fis.close(); } catch (IOException ignored) {}
-            }
+           try (FileInputStream fis = new FileInputStream(archivo);
+               XSSFWorkbook workbook = new XSSFWorkbook(fis)) {
 
             Sheet hoja = workbook.getSheet(HOJA_OPERADORES);
 
@@ -56,16 +126,81 @@ public class OperadorService {
                     String licencia = formatter.formatCellValue(fila.getCell(3)).trim();
                     int antiguedad = Integer.parseInt(formatter.formatCellValue(fila.getCell(4)).trim());
                     double salario = Double.parseDouble(formatter.formatCellValue(fila.getCell(5)).trim());
+                    String rutaFoto = formatter.formatCellValue(fila.getCell(6)).trim();
 
-                    return new Operador(id, nombreExcel, edad, licencia, antiguedad, salario);
+                    return new Operador(id, nombreExcel, edad, licencia, antiguedad, salario, rutaFoto);
                 }
             }
 
         } catch (IOException e) {
+            System.out.println("Error al leer el archivo de operadores: " + e.getMessage());
         } catch (NumberFormatException e) {
             System.out.println("Error al convertir datos numéricos del archivo Excel.");
         }
 
         return null;
+    }
+
+    private void crearEncabezados(Sheet hoja) {
+        Row encabezado = hoja.createRow(0);
+        encabezado.createCell(0).setCellValue("ID");
+        encabezado.createCell(1).setCellValue("Nombre");
+        encabezado.createCell(2).setCellValue("Edad");
+        encabezado.createCell(3).setCellValue("Licencia");
+        encabezado.createCell(4).setCellValue("Antiguedad");
+        encabezado.createCell(5).setCellValue("Salario");
+        encabezado.createCell(6).setCellValue("Foto");
+    }
+
+    private void asegurarEncabezados(Sheet hoja) {
+        Row encabezado = hoja.getRow(0);
+        if (encabezado == null) {
+            crearEncabezados(hoja);
+            return;
+        }
+
+        if (encabezado.getCell(6) == null) {
+            encabezado.createCell(6).setCellValue("Foto");
+        }
+    }
+
+    private void escribirOperadorEnHoja(XSSFWorkbook libro, Sheet hoja, Operador operador, FileOutputStream salida) throws IOException {
+        int siguienteFila = obtenerSiguienteFila(hoja);
+        Row fila = hoja.createRow(siguienteFila);
+        fila.createCell(0).setCellValue(operador.getId());
+        fila.createCell(1).setCellValue(operador.getNombre());
+        fila.createCell(2).setCellValue(operador.getEdad());
+        fila.createCell(3).setCellValue(operador.getTipoLicencia());
+        fila.createCell(4).setCellValue(operador.getAntiguedad());
+        fila.createCell(5).setCellValue(operador.getSalario());
+        fila.createCell(6).setCellValue(operador.getRutaFoto() != null ? operador.getRutaFoto() : "");
+
+        for (int i = 0; i <= 6; i++) {
+            hoja.autoSizeColumn(i);
+        }
+
+        libro.write(salida);
+    }
+
+    private int obtenerSiguienteFila(Sheet hoja) {
+        if (hoja.getRow(0) == null) {
+            return 0;
+        }
+        return hoja.getLastRowNum() + 1;
+    }
+
+    private String limpiarNombreArchivo(String valor) {
+        if (valor == null || valor.trim().isEmpty()) {
+            return "operador";
+        }
+        return valor.trim().replaceAll("[^a-zA-Z0-9._-]", "_");
+    }
+
+    private String obtenerExtension(String nombreArchivo) {
+        int indice = nombreArchivo.lastIndexOf('.');
+        if (indice == -1 || indice == nombreArchivo.length() - 1) {
+            return ".jpg";
+        }
+        return nombreArchivo.substring(indice);
     }
 }

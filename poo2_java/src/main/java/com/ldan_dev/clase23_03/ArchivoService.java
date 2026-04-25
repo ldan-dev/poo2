@@ -21,11 +21,9 @@ import java.io.IOException;
  
 public class ArchivoService {
  
-    private static final String NOMBRE_ARCHIVO = "vehiculos_simple.csv";
- 
     public void guardarVehiculo(Vehiculo vehiculo) throws IOException {
  
-        File archivo = new File(NOMBRE_ARCHIVO);
+        File archivo = new File(Constantes.ARCHIVO_VEHICULOS_CSV);
  
         boolean existe = archivo.exists();
  
