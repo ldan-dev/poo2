@@ -78,6 +78,9 @@ public class SistemaTransporteUI extends JFrame {
         } else if (opcion.equals("Operadores")) {
             JPanel panelOperadores = new VentanaOperador();
             panelContenido.add(panelOperadores, BorderLayout.CENTER);
+        } else if (opcion.equals("Viajes")) {
+            JPanel panelViajes = new VentanaViaje();
+            panelContenido.add(panelViajes, BorderLayout.CENTER);
         } else {
             JLabel label = new JLabel("Módulo: " + opcion, JLabel.CENTER);
             label.setFont(new Font("SansSerif", Font.BOLD, 22));
