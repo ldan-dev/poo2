@@ -6,6 +6,7 @@ import java.awt.GridLayout;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.List;
 import javax.swing.JComboBox;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -66,14 +67,20 @@ public class VentanaViaje extends JPanel {
         txtBuscarId = new JTextField();
 
         JButton btnGuardar = new JButton("Guardar en Excel");
+        JButton btnBuscar = new JButton("Buscar");
+        JButton btnVerTodos = new JButton("Ver todos");
+        JButton btnActualizar = new JButton("Actualizar");
+        JButton btnBorrar = new JButton("Borrar por ID");
         JButton btnLimpiar = new JButton("Limpiar");
-        JButton btnBuscar = new JButton("Buscar por ID");
 
         Font fuente = new Font("SansSerif", Font.PLAIN, 18);
         aplicarFuente(panelFormulario, fuente);
         aplicarFuente(btnGuardar, fuente);
-        aplicarFuente(btnLimpiar, fuente);
         aplicarFuente(btnBuscar, fuente);
+        aplicarFuente(btnVerTodos, fuente);
+        aplicarFuente(btnActualizar, fuente);
+        aplicarFuente(btnBorrar, fuente);
+        aplicarFuente(btnLimpiar, fuente);
         txtId.setFont(fuente);
         txtFecha.setFont(fuente);
         txtOrigen.setFont(fuente);
@@ -101,15 +108,18 @@ public class VentanaViaje extends JPanel {
         panelFormulario.add(new JLabel("Tarifa por km:"));
         panelFormulario.add(txtTarifa);
 
-        JPanel panelAcciones = new JPanel(new GridLayout(1, 2, 10, 10));
+        JPanel panelAcciones = new JPanel(new GridLayout(2, 3, 10, 10));
         panelAcciones.add(btnGuardar);
+        panelAcciones.add(btnBuscar);
+        panelAcciones.add(btnVerTodos);
+        panelAcciones.add(btnActualizar);
+        panelAcciones.add(btnBorrar);
         panelAcciones.add(btnLimpiar);
 
-        JPanel panelBuscador = new JPanel(new GridLayout(1, 3, 10, 10));
+        JPanel panelBuscador = new JPanel(new GridLayout(1, 2, 10, 10));
         panelBuscador.setBorder(BorderFactory.createTitledBorder("Buscar viaje"));
-        panelBuscador.add(new JLabel("ID a buscar:"));
+        panelBuscador.add(new JLabel("ID a buscar o borrar:"));
         panelBuscador.add(txtBuscarId);
-        panelBuscador.add(btnBuscar);
 
         areaResultado = new JTextArea();
         areaResultado.setEditable(false);
@@ -130,6 +140,9 @@ public class VentanaViaje extends JPanel {
         btnGuardar.addActionListener(e -> guardarViaje());
         btnLimpiar.addActionListener(e -> limpiarCampos());
         btnBuscar.addActionListener(e -> buscarViaje());
+        btnVerTodos.addActionListener(e -> verTodos());
+        btnActualizar.addActionListener(e -> actualizarViaje());
+        btnBorrar.addActionListener(e -> borrarViaje());
     }
 
     private void cargarListas() {
@@ -170,7 +183,7 @@ public class VentanaViaje extends JPanel {
         }
 
         if (!validador.esTextoValido(origen) || !validador.esTextoValido(destino)) {
-            mostrarMensaje("Origen y destino deben contener al menos 2 caracteres.");
+            mostrarMensaje("Origen y destino no pueden estar vacíos.");
             return;
         }
 
@@ -192,7 +205,8 @@ public class VentanaViaje extends JPanel {
             return;
         }
 
-        int id = Integer.parseInt(txtId.getText().trim());
+        int id = viajeService.obtenerSiguienteId();
+        txtId.setText(String.valueOf(id));
         Viaje viaje = new Viaje(id, fecha, origen, destino, operador, vehiculo, distancia, tarifa);
 
         try {
@@ -225,6 +239,144 @@ public class VentanaViaje extends JPanel {
             mostrarViajeEnFormulario(viaje);
         } catch (NumberFormatException ex) {
             mostrarMensaje("El ID debe ser numérico.");
+        }
+    }
+
+    private void verTodos() {
+        List<Viaje> viajes = viajeService.obtenerTodosLosViajes();
+        if (viajes.isEmpty()) {
+            areaResultado.append("No hay viajes registrados.\n");
+            return;
+        }
+
+        areaResultado.append("VIAJES REGISTRADOS\n");
+        areaResultado.append("---------------------------------------------\n");
+        for (Viaje viaje : viajes) {
+            areaResultado.append(resumenViaje(viaje));
+            areaResultado.append("---------------------------------------------\n");
+        }
+    }
+
+    private void actualizarViaje() {
+        Integer id = obtenerIdActivo();
+        if (id == null) {
+            mostrarMensaje("Primero busca un viaje por ID.");
+            return;
+        }
+
+        String fecha = txtFecha.getText().trim();
+        String origen = txtOrigen.getText().trim();
+        String destino = txtDestino.getText().trim();
+        String operador = cmbOperador.getSelectedItem() != null ? cmbOperador.getSelectedItem().toString() : "";
+        String vehiculo = cmbVehiculo.getSelectedItem() != null ? cmbVehiculo.getSelectedItem().toString() : "";
+        String distanciaTexto = txtDistancia.getText().trim();
+        String tarifaTexto = txtTarifa.getText().trim();
+
+        if (validador.camposVacios(fecha, origen, destino, distanciaTexto, tarifaTexto)) {
+            mostrarMensaje("Todos los campos son obligatorios.");
+            return;
+        }
+
+        try {
+            LocalDate.parse(fecha);
+        } catch (DateTimeParseException ex) {
+            mostrarMensaje("La fecha debe tener formato YYYY-MM-DD.");
+            return;
+        }
+
+        if (!validador.esTextoValido(origen) || !validador.esTextoValido(destino)) {
+            mostrarMensaje("Origen y destino no pueden estar vacíos.");
+            return;
+        }
+
+        if (!ListaOpcionesUtil.seleccionValida(cmbOperador, PLACEHOLDER_OPERADOR) || !ListaOpcionesUtil.seleccionValida(cmbVehiculo, PLACEHOLDER_VEHICULO)) {
+            mostrarMensaje("Debes seleccionar un operador y un vehículo registrados.");
+            return;
+        }
+
+        if (!validador.esNumeroValido(distanciaTexto) || !validador.esNumeroValido(tarifaTexto)) {
+            mostrarMensaje("Distancia y tarifa deben ser numéricas.");
+            return;
+        }
+
+        double distancia = Double.parseDouble(distanciaTexto);
+        double tarifa = Double.parseDouble(tarifaTexto);
+
+        if (distancia <= 0 || tarifa <= 0) {
+            mostrarMensaje("Distancia y tarifa deben ser mayores a 0.");
+            return;
+        }
+
+        Viaje viaje = new Viaje(id, fecha, origen, destino, operador, vehiculo, distancia, tarifa);
+
+        try {
+            if (!viajeService.actualizarViaje(viaje)) {
+                mostrarMensaje("No se encontró el viaje para actualizar.");
+                return;
+            }
+
+            areaResultado.append("Viaje actualizado\n");
+            areaResultado.append(resumenViaje(viaje));
+            areaResultado.append("---------------------------------------------\n");
+            mostrarMensaje("Viaje actualizado correctamente.");
+        } catch (IOException ex) {
+            mostrarMensaje("Error al actualizar el viaje.\n" + ex.getMessage());
+        }
+    }
+
+    private void borrarViaje() {
+        Integer id = obtenerIdBusqueda();
+        if (id == null) {
+            id = obtenerIdActivo();
+        }
+
+        if (id == null) {
+            mostrarMensaje("Escribe o carga un ID para borrar.");
+            return;
+        }
+
+        int confirmacion = JOptionPane.showConfirmDialog(this, "¿Seguro que deseas borrar el viaje #" + id + "?", "Confirmar borrado", JOptionPane.YES_NO_OPTION);
+        if (confirmacion != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            if (!viajeService.eliminarViajePorId(id)) {
+                mostrarMensaje("No se encontró el viaje para borrar.");
+                return;
+            }
+
+            mostrarMensaje("Viaje borrado correctamente.");
+            limpiarCampos();
+        } catch (IOException ex) {
+            mostrarMensaje("Error al borrar el viaje.\n" + ex.getMessage());
+        }
+    }
+
+    private Integer obtenerIdBusqueda() {
+        String texto = txtBuscarId.getText().trim();
+        if (texto.isEmpty()) {
+            return null;
+        }
+
+        try {
+            return Integer.parseInt(texto);
+        } catch (NumberFormatException ex) {
+            mostrarMensaje("El ID debe ser numérico.");
+            return null;
+        }
+    }
+
+    private Integer obtenerIdActivo() {
+        String texto = txtId.getText().trim();
+        if (texto.isEmpty()) {
+            return null;
+        }
+
+        try {
+            return Integer.parseInt(texto);
+        } catch (NumberFormatException ex) {
+            return null;
         }
     }
 
@@ -261,6 +413,13 @@ public class VentanaViaje extends JPanel {
     }
 
     private void limpiarCampos(boolean limpiarResultado) {
+        txtFecha.setEditable(true);
+        txtOrigen.setEditable(true);
+        txtDestino.setEditable(true);
+        txtDistancia.setEditable(true);
+        txtTarifa.setEditable(true);
+        cmbOperador.setEnabled(true);
+        cmbVehiculo.setEnabled(true);
         txtFecha.setText(LocalDate.now().toString());
         txtOrigen.setText("");
         txtDestino.setText("");
@@ -269,6 +428,7 @@ public class VentanaViaje extends JPanel {
         txtDistancia.setText("");
         txtTarifa.setText("");
         txtBuscarId.setText("");
+        txtId.setEditable(false);
         if (limpiarResultado) {
             areaResultado.setText("");
         }

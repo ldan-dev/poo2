@@ -56,6 +56,77 @@ public class OperadorService {
         return operadores;
     }
 
+    public List<Operador> obtenerTodosLosOperadores() {
+        List<Operador> operadores = new ArrayList<>();
+        File archivo = new File(ARCHIVO_OPERADORES);
+
+        if (!archivo.exists()) {
+            return operadores;
+        }
+
+        try (FileInputStream fis = new FileInputStream(archivo);
+             XSSFWorkbook workbook = new XSSFWorkbook(fis)) {
+            Sheet hoja = workbook.getSheet(HOJA_OPERADORES);
+            if (hoja == null) {
+                return operadores;
+            }
+
+            DataFormatter formatter = new DataFormatter();
+            for (int i = 1; i <= hoja.getLastRowNum(); i++) {
+                Row fila = hoja.getRow(i);
+                Operador operador = leerOperadorDesdeFila(fila, formatter);
+                if (operador != null) {
+                    operadores.add(operador);
+                }
+            }
+        } catch (IOException e) {
+            return operadores;
+        }
+
+        return operadores;
+    }
+
+    public Operador buscarOperadorPorId(int idBuscado) {
+        for (Operador operador : obtenerTodosLosOperadores()) {
+            if (operador.getId() == idBuscado) {
+                return operador;
+            }
+        }
+        return null;
+    }
+
+    public boolean actualizarOperador(Operador operadorActualizado) throws IOException {
+        List<Operador> operadores = obtenerTodosLosOperadores();
+        boolean encontrado = false;
+
+        for (int i = 0; i < operadores.size(); i++) {
+            if (operadores.get(i).getId() == operadorActualizado.getId()) {
+                operadores.set(i, operadorActualizado);
+                encontrado = true;
+                break;
+            }
+        }
+
+        if (!encontrado) {
+            return false;
+        }
+
+        reescribirArchivo(operadores);
+        return true;
+    }
+
+    public boolean eliminarOperadorPorId(int idBuscado) throws IOException {
+        List<Operador> operadores = obtenerTodosLosOperadores();
+        boolean eliminado = operadores.removeIf(operador -> operador.getId() == idBuscado);
+
+        if (!eliminado) {
+            return false;
+        }
+
+        reescribirArchivo(operadores);
+        return true;
+    }
+
     public void guardarOperador(Operador operador) throws IOException {
         File archivo = new File(ARCHIVO_OPERADORES);
         if (archivo.exists()) {
@@ -240,5 +311,57 @@ public class OperadorService {
             return ".jpg";
         }
         return nombreArchivo.substring(indice);
+    }
+
+    private Operador leerOperadorDesdeFila(Row fila, DataFormatter formatter) {
+        if (fila == null || fila.getCell(0) == null) {
+            return null;
+        }
+
+        try {
+            String valorId = formatter.formatCellValue(fila.getCell(0)).trim();
+            if (valorId.isEmpty()) {
+                return null;
+            }
+
+            int id = Integer.parseInt(valorId);
+            String nombre = formatter.formatCellValue(fila.getCell(1)).trim();
+            int edad = Integer.parseInt(formatter.formatCellValue(fila.getCell(2)).trim());
+            String licencia = formatter.formatCellValue(fila.getCell(3)).trim();
+            int antiguedad = Integer.parseInt(formatter.formatCellValue(fila.getCell(4)).trim());
+            double salario = Double.parseDouble(formatter.formatCellValue(fila.getCell(5)).trim());
+            String rutaFoto = formatter.formatCellValue(fila.getCell(6)).trim();
+            return new Operador(id, nombre, edad, licencia, antiguedad, salario, rutaFoto);
+        } catch (NumberFormatException ex) {
+            return null;
+        }
+    }
+
+    private void reescribirArchivo(List<Operador> operadores) throws IOException {
+        File archivo = new File(ARCHIVO_OPERADORES);
+
+        try (XSSFWorkbook libro = new XSSFWorkbook();
+             FileOutputStream salida = new FileOutputStream(archivo)) {
+            Sheet hoja = libro.createSheet(HOJA_OPERADORES);
+            crearEncabezados(hoja);
+
+            int filaIndex = 1;
+            for (Operador operador : operadores) {
+                Row fila = hoja.createRow(filaIndex++);
+                fila.createCell(0).setCellValue(operador.getId());
+                fila.createCell(1).setCellValue(operador.getNombre());
+                fila.createCell(2).setCellValue(operador.getEdad());
+                fila.createCell(3).setCellValue(operador.getTipoLicencia());
+                fila.createCell(4).setCellValue(operador.getAntiguedad());
+                fila.createCell(5).setCellValue(operador.getSalario());
+                fila.createCell(6).setCellValue(operador.getRutaFoto() != null ? operador.getRutaFoto() : "");
+            }
+
+            for (int i = 0; i <= 6; i++) {
+                hoja.autoSizeColumn(i);
+            }
+
+            libro.write(salida);
+        }
     }
 }

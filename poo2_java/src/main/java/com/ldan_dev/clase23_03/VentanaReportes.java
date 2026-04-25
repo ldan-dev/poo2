@@ -317,11 +317,12 @@ public class VentanaReportes extends JPanel {
         }
 
         if (!validador.esTextoValido(lugar) || !validador.esTextoValido(descripcion)) {
-            mostrarMensaje("Lugar y descripción deben contener al menos 2 caracteres.");
+            mostrarMensaje("Lugar y descripción no pueden estar vacíos.");
             return null;
         }
 
-        int id = Integer.parseInt(txtId.getText().trim());
+        int id = reporteService.obtenerSiguienteId();
+        txtId.setText(String.valueOf(id));
         return new ReporteIncidente(id, fecha, unidad, operador, tipoReporte, lugar, descripcion, estado, observaciones);
     }
 
@@ -359,6 +360,14 @@ public class VentanaReportes extends JPanel {
     }
 
     private void limpiarCampos(boolean limpiarResultado) {
+        txtFecha.setEditable(true);
+        txtLugar.setEditable(true);
+        txtDescripcion.setEditable(true);
+        txtObservaciones.setEditable(true);
+        cmbUnidad.setEnabled(true);
+        cmbOperador.setEnabled(true);
+        cmbTipoReporte.setEnabled(true);
+        cmbEstado.setEnabled(true);
         txtFecha.setText(LocalDate.now().toString());
         cmbUnidad.setSelectedIndex(0);
         cmbOperador.setSelectedIndex(0);
@@ -368,6 +377,7 @@ public class VentanaReportes extends JPanel {
         cmbEstado.setSelectedIndex(0);
         txtObservaciones.setText("");
         txtBuscarId.setText("");
+        txtId.setEditable(false);
         if (limpiarResultado) {
             areaResultado.setText("");
         }

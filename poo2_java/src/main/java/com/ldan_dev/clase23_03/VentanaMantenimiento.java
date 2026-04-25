@@ -6,6 +6,7 @@ import java.awt.GridLayout;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.List;
 import javax.swing.JComboBox;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -66,14 +67,20 @@ public class VentanaMantenimiento extends JPanel {
         txtBuscarId = new JTextField();
 
         JButton btnGuardar = new JButton("Guardar en Excel");
+        JButton btnBuscar = new JButton("Buscar");
+        JButton btnVerTodos = new JButton("Ver todos");
+        JButton btnActualizar = new JButton("Actualizar");
+        JButton btnBorrar = new JButton("Borrar por ID");
         JButton btnLimpiar = new JButton("Limpiar");
-        JButton btnBuscar = new JButton("Buscar por ID");
 
         Font fuente = new Font("SansSerif", Font.PLAIN, 18);
         aplicarFuente(panelFormulario, fuente);
         aplicarFuente(btnGuardar, fuente);
-        aplicarFuente(btnLimpiar, fuente);
         aplicarFuente(btnBuscar, fuente);
+        aplicarFuente(btnVerTodos, fuente);
+        aplicarFuente(btnActualizar, fuente);
+        aplicarFuente(btnBorrar, fuente);
+        aplicarFuente(btnLimpiar, fuente);
         txtId.setFont(fuente);
         txtFecha.setFont(fuente);
         cmbVehiculo.setFont(fuente);
@@ -101,15 +108,18 @@ public class VentanaMantenimiento extends JPanel {
         panelFormulario.add(new JLabel("Observaciones:"));
         panelFormulario.add(txtObservaciones);
 
-        JPanel panelAcciones = new JPanel(new GridLayout(1, 2, 10, 10));
+        JPanel panelAcciones = new JPanel(new GridLayout(2, 3, 10, 10));
         panelAcciones.add(btnGuardar);
+        panelAcciones.add(btnBuscar);
+        panelAcciones.add(btnVerTodos);
+        panelAcciones.add(btnActualizar);
+        panelAcciones.add(btnBorrar);
         panelAcciones.add(btnLimpiar);
 
-        JPanel panelBuscador = new JPanel(new GridLayout(1, 3, 10, 10));
+        JPanel panelBuscador = new JPanel(new GridLayout(1, 2, 10, 10));
         panelBuscador.setBorder(BorderFactory.createTitledBorder("Buscar registro"));
-        panelBuscador.add(new JLabel("ID a buscar:"));
+        panelBuscador.add(new JLabel("ID a buscar o borrar:"));
         panelBuscador.add(txtBuscarId);
-        panelBuscador.add(btnBuscar);
 
         areaResultado = new JTextArea();
         areaResultado.setEditable(false);
@@ -130,6 +140,9 @@ public class VentanaMantenimiento extends JPanel {
         btnGuardar.addActionListener(e -> guardarRegistro());
         btnLimpiar.addActionListener(e -> limpiarCampos());
         btnBuscar.addActionListener(e -> buscarRegistro());
+        btnVerTodos.addActionListener(e -> verTodos());
+        btnActualizar.addActionListener(e -> actualizarRegistro());
+        btnBorrar.addActionListener(e -> borrarRegistro());
     }
 
     private void cargarListas() {
@@ -187,7 +200,8 @@ public class VentanaMantenimiento extends JPanel {
             return;
         }
 
-        int id = Integer.parseInt(txtId.getText().trim());
+        int id = mantenimientoService.obtenerSiguienteId();
+        txtId.setText(String.valueOf(id));
         Mantenimiento mantenimiento = new Mantenimiento(id, fecha, vehiculo, operador, tipo, kilometraje, costo, observaciones);
 
         try {
@@ -223,6 +237,139 @@ public class VentanaMantenimiento extends JPanel {
         }
     }
 
+    private void verTodos() {
+        List<Mantenimiento> registros = mantenimientoService.obtenerTodosLosRegistros();
+        if (registros.isEmpty()) {
+            areaResultado.append("No hay registros de mantenimiento.\n");
+            return;
+        }
+
+        areaResultado.append("REGISTROS DE MANTENIMIENTO\n");
+        areaResultado.append("---------------------------------------------\n");
+        for (Mantenimiento registro : registros) {
+            areaResultado.append(resumenMantenimiento(registro));
+            areaResultado.append("---------------------------------------------\n");
+        }
+    }
+
+    private void actualizarRegistro() {
+        Integer id = obtenerIdActivo();
+        if (id == null) {
+            mostrarMensaje("Primero busca un registro por ID.");
+            return;
+        }
+
+        String fecha = txtFecha.getText().trim();
+        String vehiculo = cmbVehiculo.getSelectedItem() != null ? cmbVehiculo.getSelectedItem().toString() : "";
+        String operador = cmbOperador.getSelectedItem() != null ? cmbOperador.getSelectedItem().toString() : "";
+        String tipo = cmbTipo.getSelectedItem().toString();
+        String kilometrajeTexto = txtKilometraje.getText().trim();
+        String costoTexto = txtCosto.getText().trim();
+        String observaciones = txtObservaciones.getText().trim();
+
+        if (validador.camposVacios(fecha, tipo, kilometrajeTexto, costoTexto)) {
+            mostrarMensaje("Todos los campos obligatorios deben llenarse.");
+            return;
+        }
+
+        try {
+            LocalDate.parse(fecha);
+        } catch (DateTimeParseException ex) {
+            mostrarMensaje("La fecha debe tener formato YYYY-MM-DD.");
+            return;
+        }
+
+        if (!ListaOpcionesUtil.seleccionValida(cmbVehiculo, PLACEHOLDER_VEHICULO) || !ListaOpcionesUtil.seleccionValida(cmbOperador, PLACEHOLDER_OPERADOR)) {
+            mostrarMensaje("Debes seleccionar un vehículo y un operador registrados.");
+            return;
+        }
+
+        if (!validador.esNumeroValido(kilometrajeTexto) || !validador.esNumeroValido(costoTexto)) {
+            mostrarMensaje("Kilometraje y costo deben ser numéricos.");
+            return;
+        }
+
+        double kilometraje = Double.parseDouble(kilometrajeTexto);
+        double costo = Double.parseDouble(costoTexto);
+
+        if (kilometraje < 0 || costo <= 0) {
+            mostrarMensaje("Kilometraje debe ser mayor o igual a 0 y costo mayor a 0.");
+            return;
+        }
+
+        Mantenimiento mantenimiento = new Mantenimiento(id, fecha, vehiculo, operador, tipo, kilometraje, costo, observaciones);
+
+        try {
+            if (!mantenimientoService.actualizarRegistro(mantenimiento)) {
+                mostrarMensaje("No se encontró el registro para actualizar.");
+                return;
+            }
+
+            areaResultado.append("Registro actualizado\n");
+            areaResultado.append(resumenMantenimiento(mantenimiento));
+            areaResultado.append("---------------------------------------------\n");
+            mostrarMensaje("Registro actualizado correctamente.");
+        } catch (IOException ex) {
+            mostrarMensaje("Error al actualizar el registro.\n" + ex.getMessage());
+        }
+    }
+
+    private void borrarRegistro() {
+        Integer id = obtenerIdBusqueda();
+        if (id == null) {
+            id = obtenerIdActivo();
+        }
+
+        if (id == null) {
+            mostrarMensaje("Escribe o carga un ID para borrar.");
+            return;
+        }
+
+        int confirmacion = JOptionPane.showConfirmDialog(this, "¿Seguro que deseas borrar el registro #" + id + "?", "Confirmar borrado", JOptionPane.YES_NO_OPTION);
+        if (confirmacion != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            if (!mantenimientoService.eliminarRegistroPorId(id)) {
+                mostrarMensaje("No se encontró el registro para borrar.");
+                return;
+            }
+
+            mostrarMensaje("Registro borrado correctamente.");
+            limpiarCampos();
+        } catch (IOException ex) {
+            mostrarMensaje("Error al borrar el registro.\n" + ex.getMessage());
+        }
+    }
+
+    private Integer obtenerIdBusqueda() {
+        String texto = txtBuscarId.getText().trim();
+        if (texto.isEmpty()) {
+            return null;
+        }
+
+        try {
+            return Integer.parseInt(texto);
+        } catch (NumberFormatException ex) {
+            mostrarMensaje("El ID debe ser numérico.");
+            return null;
+        }
+    }
+
+    private Integer obtenerIdActivo() {
+        String texto = txtId.getText().trim();
+        if (texto.isEmpty()) {
+            return null;
+        }
+
+        try {
+            return Integer.parseInt(texto);
+        } catch (NumberFormatException ex) {
+            return null;
+        }
+    }
+
     private void mostrarEnFormulario(Mantenimiento mantenimiento) {
         txtId.setText(String.valueOf(mantenimiento.getId()));
         txtFecha.setText(mantenimiento.getFecha());
@@ -255,6 +402,13 @@ public class VentanaMantenimiento extends JPanel {
     }
 
     private void limpiarCampos(boolean limpiarResultado) {
+        txtFecha.setEditable(true);
+        txtKilometraje.setEditable(true);
+        txtCosto.setEditable(true);
+        txtObservaciones.setEditable(true);
+        cmbVehiculo.setEnabled(true);
+        cmbOperador.setEnabled(true);
+        cmbTipo.setEnabled(true);
         txtFecha.setText(LocalDate.now().toString());
         cmbVehiculo.setSelectedIndex(0);
         cmbOperador.setSelectedIndex(0);
@@ -263,6 +417,7 @@ public class VentanaMantenimiento extends JPanel {
         txtCosto.setText("");
         txtObservaciones.setText("");
         txtBuscarId.setText("");
+        txtId.setEditable(false);
         if (limpiarResultado) {
             areaResultado.setText("");
         }

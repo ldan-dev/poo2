@@ -21,7 +21,7 @@ public class Validador {
     }
 
     public boolean esTextoValido(String valor) {
-        return valor != null && valor.trim().length() >= 2;
+        return valor != null && !valor.trim().isEmpty();
     }
 
     public boolean esKilometrajeValido(double kilometraje) {

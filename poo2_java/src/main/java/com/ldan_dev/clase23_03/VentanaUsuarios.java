@@ -69,13 +69,17 @@ public class VentanaUsuarios extends JPanel {
         txtBuscarId = new JTextField();
 
         JButton btnGuardar = new JButton("Guardar en Excel");
+        JButton btnActualizar = new JButton("Actualizar");
+        JButton btnBorrar = new JButton("Borrar por ID");
         JButton btnLimpiar = new JButton("Limpiar");
         JButton btnBuscar = new JButton("Buscar usuario");
-        JButton btnListar = new JButton("Listar usuarios");
+        JButton btnListar = new JButton("Ver todos");
 
         Font fuente = new Font("SansSerif", Font.PLAIN, 18);
         aplicarFuente(panelFormulario, fuente);
         aplicarFuente(btnGuardar, fuente);
+        aplicarFuente(btnActualizar, fuente);
+        aplicarFuente(btnBorrar, fuente);
         aplicarFuente(btnLimpiar, fuente);
         aplicarFuente(btnBuscar, fuente);
         aplicarFuente(btnListar, fuente);
@@ -109,17 +113,18 @@ public class VentanaUsuarios extends JPanel {
         panelFormulario.add(new JLabel("Fecha alta:"));
         panelFormulario.add(txtFechaAlta);
 
-        JPanel panelAcciones = new JPanel(new GridLayout(2, 2, 10, 10));
+        JPanel panelAcciones = new JPanel(new GridLayout(2, 3, 10, 10));
         panelAcciones.add(btnGuardar);
+        panelAcciones.add(btnActualizar);
+        panelAcciones.add(btnBorrar);
         panelAcciones.add(btnLimpiar);
         panelAcciones.add(btnBuscar);
         panelAcciones.add(btnListar);
 
-        JPanel panelBusqueda = new JPanel(new GridLayout(1, 3, 10, 10));
+        JPanel panelBusqueda = new JPanel(new GridLayout(1, 2, 10, 10));
         panelBusqueda.setBorder(BorderFactory.createTitledBorder("Buscar registro"));
-        panelBusqueda.add(new JLabel("ID a buscar:"));
+        panelBusqueda.add(new JLabel("ID a buscar o borrar:"));
         panelBusqueda.add(txtBuscarId);
-        panelBusqueda.add(new JLabel(""));
 
         areaResultado = new JTextArea();
         areaResultado.setEditable(false);
@@ -141,6 +146,8 @@ public class VentanaUsuarios extends JPanel {
         btnLimpiar.addActionListener(e -> limpiarCampos());
         btnBuscar.addActionListener(e -> buscarUsuario());
         btnListar.addActionListener(e -> listarUsuarios());
+        btnActualizar.addActionListener(e -> actualizarUsuario());
+        btnBorrar.addActionListener(e -> borrarUsuario());
     }
 
     private void guardarUsuario() {
@@ -159,7 +166,7 @@ public class VentanaUsuarios extends JPanel {
         }
 
         if (!validador.esTextoValido(nombreCompleto) || !validador.esTextoValido(nombreUsuario) || !validador.esTextoValido(contrasena)) {
-            mostrarMensaje("Nombre, usuario y contraseña deben contener al menos 2 caracteres.");
+            mostrarMensaje("Nombre, usuario y contraseña no pueden estar vacíos.");
             return;
         }
 
@@ -178,12 +185,13 @@ public class VentanaUsuarios extends JPanel {
             return;
         }
 
-        if (usuarioService.buscarUsuarioPorNombreUsuario(nombreUsuario) != null && txtId.getText().trim().isEmpty()) {
+        if (usuarioService.buscarUsuarioPorNombreUsuario(nombreUsuario) != null) {
             mostrarMensaje("Ya existe un usuario con ese nombre de usuario.");
             return;
         }
 
-        int id = Integer.parseInt(txtId.getText().trim());
+        int id = usuarioService.obtenerSiguienteId();
+        txtId.setText(String.valueOf(id));
         Usuario usuario = new Usuario(id, nombreCompleto, nombreUsuario, contrasena, rol, estado, correo, telefono, fechaAlta);
 
         try {
@@ -235,6 +243,114 @@ public class VentanaUsuarios extends JPanel {
         areaResultado.append("---------------------------------------------\n");
     }
 
+    private void actualizarUsuario() {
+        Integer id = obtenerIdActivo();
+        if (id == null) {
+            mostrarMensaje("Primero busca un usuario por ID.");
+            return;
+        }
+
+        String nombreCompleto = txtNombreCompleto.getText().trim();
+        String nombreUsuario = txtNombreUsuario.getText().trim();
+        String contrasena = new String(txtContrasena.getPassword()).trim();
+        String rol = cmbRol.getSelectedItem().toString();
+        String estado = cmbEstado.getSelectedItem().toString();
+        String correo = txtCorreo.getText().trim();
+        String telefono = txtTelefono.getText().trim();
+        String fechaAlta = txtFechaAlta.getText().trim();
+
+        if (validador.camposVacios(nombreCompleto, nombreUsuario, contrasena, rol, estado, correo, telefono, fechaAlta)) {
+            mostrarMensaje("Todos los campos son obligatorios.");
+            return;
+        }
+
+        if (!correo.contains("@") || !correo.contains(".")) {
+            mostrarMensaje("El correo no tiene un formato válido.");
+            return;
+        }
+
+        if (!telefono.matches("[0-9+\\-\\s]{7,}")) {
+            mostrarMensaje("El teléfono no tiene un formato válido.");
+            return;
+        }
+
+        if (!fechaAlta.matches("\\d{4}-\\d{2}-\\d{2}")) {
+            mostrarMensaje("La fecha alta debe tener formato YYYY-MM-DD.");
+            return;
+        }
+
+        Usuario usuario = new Usuario(id, nombreCompleto, nombreUsuario, contrasena, rol, estado, correo, telefono, fechaAlta);
+
+        try {
+            if (!usuarioService.actualizarUsuario(usuario)) {
+                mostrarMensaje("No se encontró el usuario para actualizar.");
+                return;
+            }
+
+            areaResultado.append(resumenUsuario(usuario));
+            areaResultado.append("---------------------------------------------\n");
+            mostrarMensaje("Usuario actualizado correctamente.");
+        } catch (IOException ex) {
+            mostrarMensaje(Constantes.MENSAJE_USUARIO_ERROR + "\n" + ex.getMessage());
+        }
+    }
+
+    private void borrarUsuario() {
+        Integer id = obtenerIdBusqueda();
+        if (id == null) {
+            id = obtenerIdActivo();
+        }
+
+        if (id == null) {
+            mostrarMensaje("Escribe o carga un ID para borrar.");
+            return;
+        }
+
+        int confirmacion = JOptionPane.showConfirmDialog(this, "¿Seguro que deseas borrar el usuario #" + id + "?", "Confirmar borrado", JOptionPane.YES_NO_OPTION);
+        if (confirmacion != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            if (!usuarioService.eliminarUsuarioPorId(id)) {
+                mostrarMensaje("No se encontró el usuario para borrar.");
+                return;
+            }
+
+            mostrarMensaje("Usuario borrado correctamente.");
+            limpiarCampos();
+        } catch (IOException ex) {
+            mostrarMensaje(Constantes.MENSAJE_USUARIO_ERROR + "\n" + ex.getMessage());
+        }
+    }
+
+    private Integer obtenerIdBusqueda() {
+        String texto = txtBuscarId.getText().trim();
+        if (texto.isEmpty()) {
+            return null;
+        }
+
+        try {
+            return Integer.parseInt(texto);
+        } catch (NumberFormatException ex) {
+            mostrarMensaje("El ID debe ser numérico.");
+            return null;
+        }
+    }
+
+    private Integer obtenerIdActivo() {
+        String texto = txtId.getText().trim();
+        if (texto.isEmpty()) {
+            return null;
+        }
+
+        try {
+            return Integer.parseInt(texto);
+        } catch (NumberFormatException ex) {
+            return null;
+        }
+    }
+
     private void mostrarEnFormulario(Usuario usuario) {
         txtId.setText(String.valueOf(usuario.getId()));
         txtNombreCompleto.setText(usuario.getNombreCompleto());
@@ -268,6 +384,14 @@ public class VentanaUsuarios extends JPanel {
     }
 
     private void limpiarCampos(boolean limpiarResultado) {
+        txtNombreCompleto.setEditable(true);
+        txtNombreUsuario.setEditable(true);
+        txtContrasena.setEditable(true);
+        txtCorreo.setEditable(true);
+        txtTelefono.setEditable(true);
+        txtFechaAlta.setEditable(true);
+        cmbRol.setEnabled(true);
+        cmbEstado.setEnabled(true);
         txtNombreCompleto.setText("");
         txtNombreUsuario.setText("");
         txtContrasena.setText("");
@@ -277,6 +401,7 @@ public class VentanaUsuarios extends JPanel {
         txtTelefono.setText("");
         txtFechaAlta.setText(LocalDate.now().toString());
         txtBuscarId.setText("");
+        txtId.setEditable(false);
         if (limpiarResultado) {
             areaResultado.setText("");
         }

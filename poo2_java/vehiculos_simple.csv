@@ -1,8 +1,7 @@
-Identificador,Marca,Modelo,Version,Operador
-aña,volkswwagen,2021,sport,dani
-aaa,111,2222,hhhh,1111,22.0,333.0,Gasolina
-,aaaaaaaaaaaaaaa,eeeeeeee,,111,111.0,1.0,Gasolina
-,ññññ,2006,,dani,20.0,10.0,Gasolina
-,zzzzzz,zzzzzz,,ZALa,7777.0,7.0,Diésel
-,Nissan,Marcherati,,Sofia Martinez,10000.0,16.4,Gasolina
-,Honda,Fit,,Dani,5500.0,18.0,Diésel
+Identificador,Marca,Modelo,Version,Operador,Kilometraje,RendimientoKm,Combustible
+2,chevrolet,camaro,coupe,Carlos Ruiz,5000.0,6.8,Gasolina
+3,Dodge,chalenger,Hybrid,Patricia Vega,1234.0,1.0,Híbrido
+5,zzzzzz,zzzzzz,333,ZALa,7777.0,7.0,Diésel
+6,Nissan,Marcherati,,Sofia Martinez,10000.0,16.4,Gasolina
+7,Honda,Fit,22,Dani,5500.0,16.7,Diésel
+8,mercedez benz,combi,,Diego Sanchez,99999.0,1.0,Diésel
