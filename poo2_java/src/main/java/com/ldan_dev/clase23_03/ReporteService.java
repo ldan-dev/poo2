@@ -1,12 +1,10 @@
 package com.ldan_dev.clase23_03;
 
-import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileWriter;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import org.apache.poi.ss.usermodel.DataFormatter;
@@ -16,277 +14,256 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 public class ReporteService {
 
-    public ResumenReporte obtenerResumen() {
-        ResumenReporte resumen = new ResumenReporte();
-        resumen.totalVehiculos = contarVehiculos();
-        resumen.totalOperadores = contarOperadores();
-        resumen.totalViajes = contarViajes();
-        resumen.totalCombustible = contarCombustible();
-        resumen.totalMantenimientos = contarMantenimientos();
-        resumen.ingresoViajes = sumarIngresosViajes();
-        resumen.gastoCombustible = sumarGastosCombustible();
-        resumen.gastoMantenimiento = sumarGastosMantenimiento();
-        resumen.balanceOperativo = resumen.ingresoViajes - (resumen.gastoCombustible + resumen.gastoMantenimiento);
-        resumen.operadoresConFoto = contarOperadoresConFoto();
-        return resumen;
-    }
+    private static final String ARCHIVO_REPORTES = Constantes.ARCHIVO_REPORTES_EXCEL;
+    private static final String HOJA_REPORTES = Constantes.HOJA_REPORTES;
 
-    public String generarDetalleTexto() {
-        StringBuilder builder = new StringBuilder();
-        ResumenReporte resumen = obtenerResumen();
+    public void guardarReporte(ReporteIncidente reporte) throws IOException {
+        File archivo = new File(ARCHIVO_REPORTES);
 
-        builder.append("RESUMEN GENERAL\n");
-        builder.append("Vehiculos: ").append(resumen.totalVehiculos).append('\n');
-        builder.append("Operadores: ").append(resumen.totalOperadores).append(" (con foto: ").append(resumen.operadoresConFoto).append(")\n");
-        builder.append("Viajes: ").append(resumen.totalViajes).append('\n');
-        builder.append("Combustible: ").append(resumen.totalCombustible).append('\n');
-        builder.append("Mantenimientos: ").append(resumen.totalMantenimientos).append('\n');
-        builder.append("Ingresos por viajes: $").append(formato(resumen.ingresoViajes)).append('\n');
-        builder.append("Gasto en combustible: $").append(formato(resumen.gastoCombustible)).append('\n');
-        builder.append("Gasto en mantenimiento: $").append(formato(resumen.gastoMantenimiento)).append('\n');
-        builder.append("Balance operativo: $").append(formato(resumen.balanceOperativo)).append('\n');
-        builder.append('\n');
+        if (archivo.exists()) {
+            try (FileInputStream entrada = new FileInputStream(archivo);
+                 XSSFWorkbook libro = new XSSFWorkbook(entrada);
+                 FileOutputStream salida = new FileOutputStream(archivo)) {
+                Sheet hoja = libro.getSheet(HOJA_REPORTES);
+                if (hoja == null) {
+                    hoja = libro.createSheet(HOJA_REPORTES);
+                    crearEncabezados(hoja);
+                }
 
-        builder.append("ULTIMOS VIAJES\n");
-        for (String linea : ultimosViajes(5)) {
-            builder.append(linea).append('\n');
-        }
-        builder.append('\n');
+                if (buscarFilaPorId(hoja, reporte.getId()) != -1) {
+                    throw new IOException("Ya existe un reporte con ese ID.");
+                }
 
-        builder.append("ULTIMOS REGISTROS DE COMBUSTIBLE\n");
-        for (String linea : ultimosCombustible(5)) {
-            builder.append(linea).append('\n');
-        }
-        builder.append('\n');
-
-        builder.append("ULTIMOS MANTENIMIENTOS\n");
-        for (String linea : ultimosMantenimiento(5)) {
-            builder.append(linea).append('\n');
-        }
-
-        return builder.toString();
-    }
-
-    public void exportarReporte(String contenido) throws IOException {
-        File archivo = new File(Constantes.ARCHIVO_REPORTE_TXT);
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(archivo))) {
-            writer.write(contenido);
+                escribirReporteEnHoja(libro, hoja, reporte, salida);
+            }
+        } else {
+            try (XSSFWorkbook libro = new XSSFWorkbook();
+                 FileOutputStream salida = new FileOutputStream(archivo)) {
+                Sheet hoja = libro.createSheet(HOJA_REPORTES);
+                crearEncabezados(hoja);
+                escribirReporteEnHoja(libro, hoja, reporte, salida);
+            }
         }
     }
 
-    private int contarVehiculos() {
-        return new ArchivoService().obtenerVehiculosRegistrados().size();
-    }
-
-    private int contarOperadores() {
-        return new OperadorService().obtenerOperadoresRegistrados().size();
-    }
-
-    private int contarOperadoresConFoto() {
-        return leerFilasExcel(Constantes.ARCHIVO_OPERADORES_EXCEL, Constantes.HOJA_OPERADORES, fila -> {
-            String rutaFoto = valorCelda(fila, 6);
-            return !rutaFoto.isEmpty();
-        });
-    }
-
-    private int contarViajes() {
-        return leerFilasExcel(Constantes.ARCHIVO_VIAJES_EXCEL, Constantes.HOJA_VIAJES, fila -> true);
-    }
-
-    private int contarCombustible() {
-        return leerFilasExcel(Constantes.ARCHIVO_COMBUSTIBLE_EXCEL, Constantes.HOJA_COMBUSTIBLE, fila -> true);
-    }
-
-    private int contarMantenimientos() {
-        return leerFilasExcel(Constantes.ARCHIVO_MANTENIMIENTO_EXCEL, Constantes.HOJA_MANTENIMIENTO, fila -> true);
-    }
-
-    private double sumarIngresosViajes() {
-        return sumarExcel(Constantes.ARCHIVO_VIAJES_EXCEL, Constantes.HOJA_VIAJES, fila -> {
-            double distancia = parseDoubleSeguro(valorCelda(fila, 6));
-            double tarifa = parseDoubleSeguro(valorCelda(fila, 7));
-            return distancia * tarifa;
-        });
-    }
-
-    private double sumarGastosCombustible() {
-        return sumarExcel(Constantes.ARCHIVO_COMBUSTIBLE_EXCEL, Constantes.HOJA_COMBUSTIBLE, fila -> {
-            double litros = parseDoubleSeguro(valorCelda(fila, 5));
-            double precio = parseDoubleSeguro(valorCelda(fila, 6));
-            return litros * precio;
-        });
-    }
-
-    private double sumarGastosMantenimiento() {
-        return sumarExcel(Constantes.ARCHIVO_MANTENIMIENTO_EXCEL, Constantes.HOJA_MANTENIMIENTO, fila -> parseDoubleSeguro(valorCelda(fila, 6)));
-    }
-
-    private List<String> ultimosViajes(int limite) {
-        return ultimosRegistrosExcel(Constantes.ARCHIVO_VIAJES_EXCEL, Constantes.HOJA_VIAJES, limite, fila -> {
-            String fecha = valorCelda(fila, 1);
-            String origen = valorCelda(fila, 2);
-            String destino = valorCelda(fila, 3);
-            String operador = valorCelda(fila, 4);
-            String vehiculo = valorCelda(fila, 5);
-            double total = parseDoubleSeguro(valorCelda(fila, 8));
-            return "#" + valorCelda(fila, 0) + " | " + fecha + " | " + origen + " -> " + destino + " | " + operador + " | " + vehiculo + " | Total: $" + formato(total);
-        });
-    }
-
-    private List<String> ultimosCombustible(int limite) {
-        return ultimosRegistrosExcel(Constantes.ARCHIVO_COMBUSTIBLE_EXCEL, Constantes.HOJA_COMBUSTIBLE, limite, fila -> {
-            String fecha = valorCelda(fila, 1);
-            String vehiculo = valorCelda(fila, 2);
-            String operador = valorCelda(fila, 3);
-            String tipo = valorCelda(fila, 4);
-            double litros = parseDoubleSeguro(valorCelda(fila, 5));
-            double total = parseDoubleSeguro(valorCelda(fila, 7));
-            return "#" + valorCelda(fila, 0) + " | " + fecha + " | " + vehiculo + " | " + operador + " | " + tipo + " | " + formato(litros) + " L | $" + formato(total);
-        });
-    }
-
-    private List<String> ultimosMantenimiento(int limite) {
-        return ultimosRegistrosExcel(Constantes.ARCHIVO_MANTENIMIENTO_EXCEL, Constantes.HOJA_MANTENIMIENTO, limite, fila -> {
-            String fecha = valorCelda(fila, 1);
-            String vehiculo = valorCelda(fila, 2);
-            String operador = valorCelda(fila, 3);
-            String tipo = valorCelda(fila, 4);
-            double costo = parseDoubleSeguro(valorCelda(fila, 6));
-            return "#" + valorCelda(fila, 0) + " | " + fecha + " | " + vehiculo + " | " + operador + " | " + tipo + " | $" + formato(costo);
-        });
-    }
-
-    private List<String> ultimosRegistrosExcel(String archivoPath, String hojaNombre, int limite, FilaFormateador formateador) {
-        List<String> registros = new ArrayList<>();
-        File archivo = new File(archivoPath);
+    public int obtenerSiguienteId() {
+        File archivo = new File(ARCHIVO_REPORTES);
         if (!archivo.exists()) {
-            return registros;
+            return 1;
         }
 
         try (FileInputStream entrada = new FileInputStream(archivo);
              XSSFWorkbook libro = new XSSFWorkbook(entrada)) {
-            Sheet hoja = libro.getSheet(hojaNombre);
+            Sheet hoja = libro.getSheet(HOJA_REPORTES);
             if (hoja == null) {
-                return registros;
+                return 1;
             }
 
-            int inicio = Math.max(1, hoja.getLastRowNum() - limite + 1);
-            for (int i = hoja.getLastRowNum(); i >= inicio; i--) {
+            DataFormatter formatter = new DataFormatter();
+            for (int i = hoja.getLastRowNum(); i >= 1; i--) {
                 Row fila = hoja.getRow(i);
-                if (fila == null) {
+                if (fila == null || fila.getCell(0) == null) {
                     continue;
                 }
-                registros.add(formateador.formatear(fila));
-            }
-        } catch (IOException e) {
-            return registros;
-        }
-
-        return registros;
-    }
-
-    private int leerFilasExcel(String archivoPath, String hojaNombre, FilaPredicate predicate) {
-        File archivo = new File(archivoPath);
-        if (!archivo.exists()) {
-            return 0;
-        }
-
-        int total = 0;
-        try (FileInputStream entrada = new FileInputStream(archivo);
-             XSSFWorkbook libro = new XSSFWorkbook(entrada)) {
-            Sheet hoja = libro.getSheet(hojaNombre);
-            if (hoja == null) {
-                return 0;
-            }
-
-            for (int i = 1; i <= hoja.getLastRowNum(); i++) {
-                Row fila = hoja.getRow(i);
-                if (fila != null && predicate.aceptar(fila)) {
-                    total++;
+                String valor = formatter.formatCellValue(fila.getCell(0)).trim();
+                if (!valor.isEmpty()) {
+                    return Integer.parseInt(valor) + 1;
                 }
             }
-        } catch (IOException e) {
-            return 0;
+        } catch (IOException | NumberFormatException e) {
+            return 1;
         }
 
-        return total;
+        return 1;
     }
 
-    private double sumarExcel(String archivoPath, String hojaNombre, FilaAcumulador acumulador) {
-        File archivo = new File(archivoPath);
+    public ReporteIncidente buscarReportePorId(int idBuscado) {
+        File archivo = new File(ARCHIVO_REPORTES);
         if (!archivo.exists()) {
-            return 0.0;
+            return null;
         }
 
-        double total = 0.0;
         try (FileInputStream entrada = new FileInputStream(archivo);
              XSSFWorkbook libro = new XSSFWorkbook(entrada)) {
-            Sheet hoja = libro.getSheet(hojaNombre);
+            Sheet hoja = libro.getSheet(HOJA_REPORTES);
             if (hoja == null) {
-                return 0.0;
+                return null;
+            }
+
+            int filaEncontrada = buscarFilaPorId(hoja, idBuscado);
+            if (filaEncontrada == -1) {
+                return null;
+            }
+
+            return leerReporteDesdeFila(hoja.getRow(filaEncontrada));
+        } catch (IOException | NumberFormatException e) {
+            return null;
+        }
+    }
+
+    public List<ReporteIncidente> obtenerTodosLosReportes() {
+        List<ReporteIncidente> reportes = new ArrayList<>();
+        File archivo = new File(ARCHIVO_REPORTES);
+
+        if (!archivo.exists()) {
+            return reportes;
+        }
+
+        try (FileInputStream entrada = new FileInputStream(archivo);
+             XSSFWorkbook libro = new XSSFWorkbook(entrada)) {
+            Sheet hoja = libro.getSheet(HOJA_REPORTES);
+            if (hoja == null) {
+                return reportes;
             }
 
             for (int i = 1; i <= hoja.getLastRowNum(); i++) {
                 Row fila = hoja.getRow(i);
                 if (fila != null) {
-                    total += acumulador.calcular(fila);
+                    ReporteIncidente reporte = leerReporteDesdeFila(fila);
+                    if (reporte != null) {
+                        reportes.add(reporte);
+                    }
                 }
             }
-        } catch (IOException e) {
-            return 0.0;
+        } catch (IOException | NumberFormatException e) {
+            return reportes;
         }
 
-        return total;
+        return reportes;
     }
 
-    private String valorCelda(Row fila, int indice) {
-        DataFormatter formatter = new DataFormatter();
-        if (fila.getCell(indice) == null) {
-            return "";
+    public boolean actualizarReporte(ReporteIncidente reporteActualizado) throws IOException {
+        File archivo = new File(ARCHIVO_REPORTES);
+        if (!archivo.exists()) {
+            return false;
         }
-        return formatter.formatCellValue(fila.getCell(indice)).trim();
-    }
 
-    private double parseDoubleSeguro(String valor) {
-        try {
-            if (valor == null || valor.trim().isEmpty()) {
-                return 0.0;
+        try (FileInputStream entrada = new FileInputStream(archivo);
+             XSSFWorkbook libro = new XSSFWorkbook(entrada);
+             FileOutputStream salida = new FileOutputStream(archivo)) {
+            Sheet hoja = libro.getSheet(HOJA_REPORTES);
+            if (hoja == null) {
+                return false;
             }
-            return Double.parseDouble(valor.trim());
-        } catch (NumberFormatException e) {
-            return 0.0;
+
+            int filaEncontrada = buscarFilaPorId(hoja, reporteActualizado.getId());
+            if (filaEncontrada == -1) {
+                return false;
+            }
+
+            Row fila = hoja.getRow(filaEncontrada);
+            if (fila == null) {
+                fila = hoja.createRow(filaEncontrada);
+            }
+
+            escribirEnFila(fila, reporteActualizado);
+            libro.write(salida);
+            return true;
         }
     }
 
-    private String formato(double valor) {
-        return String.format("%.2f", valor);
+    public boolean eliminarReportePorId(int idBuscado) throws IOException {
+        File archivo = new File(ARCHIVO_REPORTES);
+        if (!archivo.exists()) {
+            return false;
+        }
+
+        try (FileInputStream entrada = new FileInputStream(archivo);
+             XSSFWorkbook libro = new XSSFWorkbook(entrada);
+             FileOutputStream salida = new FileOutputStream(archivo)) {
+            Sheet hoja = libro.getSheet(HOJA_REPORTES);
+            if (hoja == null) {
+                return false;
+            }
+
+            int filaEncontrada = buscarFilaPorId(hoja, idBuscado);
+            if (filaEncontrada == -1) {
+                return false;
+            }
+
+            hoja.removeRow(hoja.getRow(filaEncontrada));
+            if (filaEncontrada < hoja.getLastRowNum()) {
+                hoja.shiftRows(filaEncontrada + 1, hoja.getLastRowNum(), -1);
+            }
+
+            libro.write(salida);
+            return true;
+        }
     }
 
-    @FunctionalInterface
-    private interface FilaPredicate {
-        boolean aceptar(Row fila);
+    private void crearEncabezados(Sheet hoja) {
+        Row encabezado = hoja.createRow(0);
+        encabezado.createCell(0).setCellValue("ID");
+        encabezado.createCell(1).setCellValue("Fecha");
+        encabezado.createCell(2).setCellValue("Unidad");
+        encabezado.createCell(3).setCellValue("Operador");
+        encabezado.createCell(4).setCellValue("TipoReporte");
+        encabezado.createCell(5).setCellValue("Lugar");
+        encabezado.createCell(6).setCellValue("Descripcion");
+        encabezado.createCell(7).setCellValue("Estado");
+        encabezado.createCell(8).setCellValue("Observaciones");
     }
 
-    @FunctionalInterface
-    private interface FilaAcumulador {
-        double calcular(Row fila);
+    private void escribirReporteEnHoja(XSSFWorkbook libro, Sheet hoja, ReporteIncidente reporte, FileOutputStream salida) throws IOException {
+        int siguienteFila = hoja.getRow(0) == null ? 0 : hoja.getLastRowNum() + 1;
+        Row fila = hoja.createRow(siguienteFila);
+        escribirEnFila(fila, reporte);
+
+        for (int i = 0; i <= 8; i++) {
+            hoja.autoSizeColumn(i);
+        }
+
+        libro.write(salida);
     }
 
-    @FunctionalInterface
-    private interface FilaFormateador {
-        String formatear(Row fila);
+    private void escribirEnFila(Row fila, ReporteIncidente reporte) {
+        fila.createCell(0).setCellValue(reporte.getId());
+        fila.createCell(1).setCellValue(reporte.getFecha());
+        fila.createCell(2).setCellValue(reporte.getUnidad());
+        fila.createCell(3).setCellValue(reporte.getOperador());
+        fila.createCell(4).setCellValue(reporte.getTipoReporte());
+        fila.createCell(5).setCellValue(reporte.getLugar());
+        fila.createCell(6).setCellValue(reporte.getDescripcion());
+        fila.createCell(7).setCellValue(reporte.getEstado());
+        fila.createCell(8).setCellValue(reporte.getObservaciones() != null ? reporte.getObservaciones() : "");
     }
 
-    public static class ResumenReporte {
-        int totalVehiculos;
-        int totalOperadores;
-        int totalViajes;
-        int totalCombustible;
-        int totalMantenimientos;
-        int operadoresConFoto;
-        double ingresoViajes;
-        double gastoCombustible;
-        double gastoMantenimiento;
-        double balanceOperativo;
+    private int buscarFilaPorId(Sheet hoja, int idBuscado) {
+        DataFormatter formatter = new DataFormatter();
+        for (int i = 1; i <= hoja.getLastRowNum(); i++) {
+            Row fila = hoja.getRow(i);
+            if (fila == null || fila.getCell(0) == null) {
+                continue;
+            }
+
+            String valorId = formatter.formatCellValue(fila.getCell(0)).trim();
+            if (valorId.isEmpty()) {
+                continue;
+            }
+
+            if (Integer.parseInt(valorId) == idBuscado) {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    private ReporteIncidente leerReporteDesdeFila(Row fila) {
+        if (fila == null) {
+            return null;
+        }
+
+        DataFormatter formatter = new DataFormatter();
+        int id = Integer.parseInt(formatter.formatCellValue(fila.getCell(0)).trim());
+        String fecha = formatter.formatCellValue(fila.getCell(1)).trim();
+        String unidad = formatter.formatCellValue(fila.getCell(2)).trim();
+        String operador = formatter.formatCellValue(fila.getCell(3)).trim();
+        String tipoReporte = formatter.formatCellValue(fila.getCell(4)).trim();
+        String lugar = formatter.formatCellValue(fila.getCell(5)).trim();
+        String descripcion = formatter.formatCellValue(fila.getCell(6)).trim();
+        String estado = formatter.formatCellValue(fila.getCell(7)).trim();
+        String observaciones = formatter.formatCellValue(fila.getCell(8)).trim();
+        return new ReporteIncidente(id, fecha, unidad, operador, tipoReporte, lugar, descripcion, estado, observaciones);
     }
 }
