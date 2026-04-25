@@ -8,6 +8,8 @@ package com.ldan_dev.clase23_03;
 import java.awt.*;
 import java.util.ArrayList;
 import javax.swing.*;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
  
 public class SistemaTransporteUI extends JFrame {
  
@@ -16,10 +18,16 @@ public class SistemaTransporteUI extends JFrame {
  
     public SistemaTransporteUI() {
         setTitle("Sistema de Transporte");
-        setSize(1440, 900);
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setSize(1540, 950);
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                confirmarSalida();
+            }
+        });
  
         //configuracion del panel lateral
         JPanel menu = new JPanel();
@@ -58,8 +66,13 @@ public class SistemaTransporteUI extends JFrame {
  
     // cambio de visyaas
     private void cargarVista(String opcion) {
+        if (opcion.equals("Salir")) {
+            confirmarSalida();
+            return;
+        }
+
         panelContenido.removeAll();
- 
+
         if (opcion.equals("Vehículos")) {
             mostrarModuloVehiculos();
         } else if (opcion.equals("Operadores")) {
@@ -71,12 +84,22 @@ public class SistemaTransporteUI extends JFrame {
             panelContenido.add(label, BorderLayout.CENTER);
         }
  
-        if (opcion.equals("Salir")) {
-            System.exit(0);
-        }
- 
         panelContenido.revalidate();
         panelContenido.repaint();
+    }
+
+    private void confirmarSalida() {
+        int respuesta = JOptionPane.showConfirmDialog(
+            this,
+            "¿Seguro que deseas salir del sistema?",
+            "Confirmar salida",
+            JOptionPane.YES_NO_OPTION,
+            JOptionPane.QUESTION_MESSAGE
+        );
+
+        if (respuesta == JOptionPane.YES_OPTION) {
+            System.exit(0);
+        }
     }
  
     // modulo de vehiculos
