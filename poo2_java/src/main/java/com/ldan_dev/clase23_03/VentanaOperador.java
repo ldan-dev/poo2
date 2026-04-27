@@ -28,6 +28,7 @@ public class VentanaOperador extends JPanel {
 
     private JTextField txtId;
     private JTextField txtNombre;
+    private JTextField txtNss;
     private JTextField txtEdad;
     private JTextField txtLicencia;
     private JTextField txtAntiguedad;
@@ -69,11 +70,12 @@ public class VentanaOperador extends JPanel {
         titulo.setFont(new Font("SansSerif", Font.BOLD, 30));
         add(titulo, BorderLayout.NORTH);
 
-        JPanel panelFormulario = new JPanel(new GridLayout(7, 2, 12, 12));
+        JPanel panelFormulario = new JPanel(new GridLayout(8, 2, 12, 12));
         panelFormulario.setBorder(BorderFactory.createTitledBorder("Datos del operador"));
 
         txtId = new JTextField();
         txtNombre = new JTextField();
+        txtNss = new JTextField();
         txtEdad = new JTextField();
         txtLicencia = new JTextField();
         txtAntiguedad = new JTextField();
@@ -85,6 +87,7 @@ public class VentanaOperador extends JPanel {
 
         txtId.setColumns(20);
         txtNombre.setColumns(20);
+        txtNss.setColumns(20);
         txtEdad.setColumns(20);
         txtLicencia.setColumns(20);
         txtAntiguedad.setColumns(20);
@@ -107,6 +110,9 @@ public class VentanaOperador extends JPanel {
 
         panelFormulario.add(new JLabel("Nombre:"));
         panelFormulario.add(txtNombre);
+
+        panelFormulario.add(new JLabel("NSS:"));
+        panelFormulario.add(txtNss);
 
         panelFormulario.add(new JLabel("Edad:"));
         panelFormulario.add(txtEdad);
@@ -226,18 +232,24 @@ public class VentanaOperador extends JPanel {
 
     private void guardarOperador() {
         String nombre = txtNombre.getText().trim();
+        String nss = txtNss.getText().trim();
         String edadTexto = txtEdad.getText().trim();
         String licencia = txtLicencia.getText().trim();
         String antiguedadTexto = txtAntiguedad.getText().trim();
         String salarioTexto = txtSalario.getText().trim();
 
-        if (validador.camposVacios(nombre, edadTexto, licencia, antiguedadTexto, salarioTexto)) {
+        if (validador.camposVacios(nombre, nss, edadTexto, licencia, antiguedadTexto, salarioTexto)) {
             mostrarMensaje("Todos los campos son obligatorios.");
             return;
         }
 
-        if (!validador.esTextoValido(nombre) || !validador.esTextoValido(licencia)) {
-            mostrarMensaje("Nombre y licencia no pueden estar vacíos.");
+        if (!validador.esTextoValido(nombre) || !validador.esTextoValido(nss) || !validador.esTextoValido(licencia)) {
+            mostrarMensaje("Nombre, NSS y licencia no pueden estar vacíos.");
+            return;
+        }
+
+        if (!nss.matches("\\d+")) {
+            mostrarMensaje("El NSS debe contener solo números.");
             return;
         }
 
@@ -259,12 +271,13 @@ public class VentanaOperador extends JPanel {
                 rutaFotoGuardada = txtFoto.getText().trim();
             }
 
-            Operador operador = new Operador(id, nombre, edad, licencia, antiguedad, salario, rutaFotoGuardada);
+            Operador operador = new Operador(id, nombre, nss, edad, licencia, antiguedad, salario, rutaFotoGuardada);
             operadorService.guardarOperador(operador);
 
             areaResultado.append("Operador guardado en Excel\n");
             areaResultado.append("ID: " + operador.getId() + "\n");
             areaResultado.append("Nombre: " + operador.getNombre() + "\n");
+            areaResultado.append("NSS: " + operador.getNss() + "\n");
             areaResultado.append("Edad: " + operador.getEdad() + "\n");
             areaResultado.append("Licencia: " + operador.getTipoLicencia() + "\n");
             areaResultado.append("Antigüedad: " + operador.getAntiguedad() + "\n");
@@ -306,6 +319,7 @@ public class VentanaOperador extends JPanel {
     private void mostrarOperadorEnFormulario(Operador operador) {
         txtId.setText(String.valueOf(operador.getId()));
         txtNombre.setText(operador.getNombre());
+        txtNss.setText(operador.getNss() != null ? operador.getNss() : "");
         txtEdad.setText(String.valueOf(operador.getEdad()));
         txtLicencia.setText(operador.getTipoLicencia());
         txtAntiguedad.setText(String.valueOf(operador.getAntiguedad()));
@@ -317,6 +331,7 @@ public class VentanaOperador extends JPanel {
         areaResultado.append("Operador encontrado\n");
         areaResultado.append("ID: " + operador.getId() + "\n");
         areaResultado.append("Nombre: " + operador.getNombre() + "\n");
+        areaResultado.append("NSS: " + (operador.getNss() != null && !operador.getNss().isBlank() ? operador.getNss() : "Sin NSS") + "\n");
         areaResultado.append("Edad: " + operador.getEdad() + "\n");
         areaResultado.append("Licencia: " + operador.getTipoLicencia() + "\n");
         areaResultado.append("Antigüedad: " + operador.getAntiguedad() + "\n");
@@ -337,6 +352,7 @@ public class VentanaOperador extends JPanel {
         for (Operador operador : operadores) {
             areaResultado.append("ID: " + operador.getId() + "\n");
             areaResultado.append("Nombre: " + operador.getNombre() + "\n");
+            areaResultado.append("NSS: " + (operador.getNss() != null && !operador.getNss().isBlank() ? operador.getNss() : "Sin NSS") + "\n");
             areaResultado.append("Edad: " + operador.getEdad() + "\n");
             areaResultado.append("Licencia: " + operador.getTipoLicencia() + "\n");
             areaResultado.append("Antigüedad: " + operador.getAntiguedad() + "\n");
@@ -354,13 +370,19 @@ public class VentanaOperador extends JPanel {
         }
 
         String nombre = txtNombre.getText().trim();
+        String nss = txtNss.getText().trim();
         String edadTexto = txtEdad.getText().trim();
         String licencia = txtLicencia.getText().trim();
         String antiguedadTexto = txtAntiguedad.getText().trim();
         String salarioTexto = txtSalario.getText().trim();
 
-        if (validador.camposVacios(nombre, edadTexto, licencia, antiguedadTexto, salarioTexto)) {
+        if (validador.camposVacios(nombre, nss, edadTexto, licencia, antiguedadTexto, salarioTexto)) {
             mostrarMensaje("Todos los campos son obligatorios.");
+            return;
+        }
+
+        if (!nss.matches("\\d+")) {
+            mostrarMensaje("El NSS debe contener solo números.");
             return;
         }
 
@@ -374,7 +396,7 @@ public class VentanaOperador extends JPanel {
         double salario = Double.parseDouble(salarioTexto);
 
         String rutaFotoGuardada = txtFoto.getText().trim();
-        Operador operador = new Operador(id, nombre, edad, licencia, antiguedad, salario, rutaFotoGuardada);
+        Operador operador = new Operador(id, nombre, nss, edad, licencia, antiguedad, salario, rutaFotoGuardada);
 
         try {
             if (!operadorService.actualizarOperador(operador)) {
@@ -385,6 +407,7 @@ public class VentanaOperador extends JPanel {
             areaResultado.append("Operador actualizado\n");
             areaResultado.append("ID: " + operador.getId() + "\n");
             areaResultado.append("Nombre: " + operador.getNombre() + "\n");
+            areaResultado.append("NSS: " + operador.getNss() + "\n");
             areaResultado.append("Edad: " + operador.getEdad() + "\n");
             areaResultado.append("Licencia: " + operador.getTipoLicencia() + "\n");
             areaResultado.append("Antigüedad: " + operador.getAntiguedad() + "\n");
@@ -492,6 +515,7 @@ public class VentanaOperador extends JPanel {
         txtSalario.setText("");
         txtFoto.setText("");
         txtId.setText("");
+        txtNss.setText("");
         fotoSeleccionada = null;
         lblFoto.setIcon(null);
         lblFoto.setText("Sin foto");

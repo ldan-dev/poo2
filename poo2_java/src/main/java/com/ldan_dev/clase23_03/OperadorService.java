@@ -231,13 +231,29 @@ public class OperadorService {
 
                 if (nombreExcel.equalsIgnoreCase(nombreBuscado.trim())) {
                     int id = Integer.parseInt(formatter.formatCellValue(fila.getCell(0)).trim());
-                    int edad = Integer.parseInt(formatter.formatCellValue(fila.getCell(2)).trim());
-                    String licencia = formatter.formatCellValue(fila.getCell(3)).trim();
-                    int antiguedad = Integer.parseInt(formatter.formatCellValue(fila.getCell(4)).trim());
-                    double salario = Double.parseDouble(formatter.formatCellValue(fila.getCell(5)).trim());
-                    String rutaFoto = formatter.formatCellValue(fila.getCell(6)).trim();
+                    String nss = obtenerValorColumna(fila, formatter, 2);
+                    int edad;
+                    String licencia;
+                    int antiguedad;
+                    double salario;
+                    String rutaFoto;
 
-                    return new Operador(id, nombreExcel, edad, licencia, antiguedad, salario, rutaFoto);
+                    if (fila.getLastCellNum() >= 8) {
+                        edad = Integer.parseInt(obtenerValorColumna(fila, formatter, 3));
+                        licencia = obtenerValorColumna(fila, formatter, 4);
+                        antiguedad = Integer.parseInt(obtenerValorColumna(fila, formatter, 5));
+                        salario = Double.parseDouble(obtenerValorColumna(fila, formatter, 6));
+                        rutaFoto = obtenerValorColumna(fila, formatter, 7);
+                    } else {
+                        edad = Integer.parseInt(obtenerValorColumna(fila, formatter, 2));
+                        licencia = obtenerValorColumna(fila, formatter, 3);
+                        antiguedad = Integer.parseInt(obtenerValorColumna(fila, formatter, 4));
+                        salario = Double.parseDouble(obtenerValorColumna(fila, formatter, 5));
+                        rutaFoto = obtenerValorColumna(fila, formatter, 6);
+                        nss = "";
+                    }
+
+                    return new Operador(id, nombreExcel, nss, edad, licencia, antiguedad, salario, rutaFoto);
                 }
             }
 
@@ -254,11 +270,12 @@ public class OperadorService {
         Row encabezado = hoja.createRow(0);
         encabezado.createCell(0).setCellValue("ID");
         encabezado.createCell(1).setCellValue("Nombre");
-        encabezado.createCell(2).setCellValue("Edad");
-        encabezado.createCell(3).setCellValue("Licencia");
-        encabezado.createCell(4).setCellValue("Antiguedad");
-        encabezado.createCell(5).setCellValue("Salario");
-        encabezado.createCell(6).setCellValue("Foto");
+        encabezado.createCell(2).setCellValue("NSS");
+        encabezado.createCell(3).setCellValue("Edad");
+        encabezado.createCell(4).setCellValue("Licencia");
+        encabezado.createCell(5).setCellValue("Antiguedad");
+        encabezado.createCell(6).setCellValue("Salario");
+        encabezado.createCell(7).setCellValue("Foto");
     }
 
     private void asegurarEncabezados(Sheet hoja) {
@@ -268,9 +285,14 @@ public class OperadorService {
             return;
         }
 
-        if (encabezado.getCell(6) == null) {
-            encabezado.createCell(6).setCellValue("Foto");
-        }
+        encabezado.createCell(0).setCellValue("ID");
+        encabezado.createCell(1).setCellValue("Nombre");
+        encabezado.createCell(2).setCellValue("NSS");
+        encabezado.createCell(3).setCellValue("Edad");
+        encabezado.createCell(4).setCellValue("Licencia");
+        encabezado.createCell(5).setCellValue("Antiguedad");
+        encabezado.createCell(6).setCellValue("Salario");
+        encabezado.createCell(7).setCellValue("Foto");
     }
 
     private void escribirOperadorEnHoja(XSSFWorkbook libro, Sheet hoja, Operador operador, FileOutputStream salida) throws IOException {
@@ -278,13 +300,14 @@ public class OperadorService {
         Row fila = hoja.createRow(siguienteFila);
         fila.createCell(0).setCellValue(operador.getId());
         fila.createCell(1).setCellValue(operador.getNombre());
-        fila.createCell(2).setCellValue(operador.getEdad());
-        fila.createCell(3).setCellValue(operador.getTipoLicencia());
-        fila.createCell(4).setCellValue(operador.getAntiguedad());
-        fila.createCell(5).setCellValue(operador.getSalario());
-        fila.createCell(6).setCellValue(operador.getRutaFoto() != null ? operador.getRutaFoto() : "");
+        fila.createCell(2).setCellValue(operador.getNss() != null ? operador.getNss() : "");
+        fila.createCell(3).setCellValue(operador.getEdad());
+        fila.createCell(4).setCellValue(operador.getTipoLicencia());
+        fila.createCell(5).setCellValue(operador.getAntiguedad());
+        fila.createCell(6).setCellValue(operador.getSalario());
+        fila.createCell(7).setCellValue(operador.getRutaFoto() != null ? operador.getRutaFoto() : "");
 
-        for (int i = 0; i <= 6; i++) {
+        for (int i = 0; i <= 7; i++) {
             hoja.autoSizeColumn(i);
         }
 
@@ -326,15 +349,40 @@ public class OperadorService {
 
             int id = Integer.parseInt(valorId);
             String nombre = formatter.formatCellValue(fila.getCell(1)).trim();
-            int edad = Integer.parseInt(formatter.formatCellValue(fila.getCell(2)).trim());
-            String licencia = formatter.formatCellValue(fila.getCell(3)).trim();
-            int antiguedad = Integer.parseInt(formatter.formatCellValue(fila.getCell(4)).trim());
-            double salario = Double.parseDouble(formatter.formatCellValue(fila.getCell(5)).trim());
-            String rutaFoto = formatter.formatCellValue(fila.getCell(6)).trim();
-            return new Operador(id, nombre, edad, licencia, antiguedad, salario, rutaFoto);
+            String nss = obtenerValorColumna(fila, formatter, 2);
+            int edad;
+            String licencia;
+            int antiguedad;
+            double salario;
+            String rutaFoto;
+
+            if (fila.getLastCellNum() >= 8) {
+                edad = Integer.parseInt(obtenerValorColumna(fila, formatter, 3));
+                licencia = obtenerValorColumna(fila, formatter, 4);
+                antiguedad = Integer.parseInt(obtenerValorColumna(fila, formatter, 5));
+                salario = Double.parseDouble(obtenerValorColumna(fila, formatter, 6));
+                rutaFoto = obtenerValorColumna(fila, formatter, 7);
+            } else {
+                edad = Integer.parseInt(obtenerValorColumna(fila, formatter, 2));
+                licencia = obtenerValorColumna(fila, formatter, 3);
+                antiguedad = Integer.parseInt(obtenerValorColumna(fila, formatter, 4));
+                salario = Double.parseDouble(obtenerValorColumna(fila, formatter, 5));
+                rutaFoto = obtenerValorColumna(fila, formatter, 6);
+                nss = "";
+            }
+
+            return new Operador(id, nombre, nss, edad, licencia, antiguedad, salario, rutaFoto);
         } catch (NumberFormatException ex) {
             return null;
         }
+    }
+
+    private String obtenerValorColumna(Row fila, DataFormatter formatter, int indice) {
+        if (fila == null || fila.getCell(indice) == null) {
+            return "";
+        }
+
+        return formatter.formatCellValue(fila.getCell(indice)).trim();
     }
 
     private void reescribirArchivo(List<Operador> operadores) throws IOException {
