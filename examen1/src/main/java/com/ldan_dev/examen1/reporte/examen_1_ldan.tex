@@ -1,0 +1,191 @@
+\documentclass{report}
+
+\usepackage{fancyhdr}
+\usepackage{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{fancyvrb}
+\usepackage[colorlinks, linkcolor=black]{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    filecolor=black,
+    urlcolor=black
+}
+
+\fvset{fontsize=\footnotesize, frame=single}
+
+\geometry{margin=1in}
+
+\pagestyle{fancy}
+\fancyhead{}
+\fancyhead[L]{Leonardo Daniel Aviña Neri}
+\fancyhead[R]{UNIVERSIDAD DE GUANAJUATO}
+\fancyfoot[C]{\thepage}
+
+\begin{document}
+
+\pagenumbering{gobble}
+\begin{titlepage}
+    \begin{flushright}
+        \vspace{-1.6cm}
+        \textbf{UNIVERSIDAD DE GUANAJUATO}
+    \end{flushright}
+
+    \vspace{1.8cm}
+
+    \begin{center}
+        \textbf{\Huge Reporte técnico del examen}\\[0.6cm]
+        \textbf{\Large Sistema digital para registro de pacientes}
+    \end{center}
+
+    \vspace{1.8cm}
+
+    \begin{flushleft}
+        \hspace*{4cm}
+        \textbf{UDA:} Programación Orientada a Objetos\\
+        \hspace*{4cm}
+        \textbf{DOCENTE:} M.I. Verónica Hernández Ramírez\\
+        \hspace*{4cm}
+        \textbf{ALUMNO:} Leonardo Daniel Aviña Neri\\
+        \hspace*{4cm}
+        \textbf{FECHA DE ENTREGA:} 04/05/2026\\
+        \hspace*{4cm}
+        \textbf{CARRERA:} Licenciatura en Ingeniería de Datos e Inteligencia Artificial
+    \end{flushleft}
+
+    \vfill
+
+    \begin{center}
+        Semestre Enero-Junio \the\year\\
+        Campus Irapuato-Salamanca
+    \end{center}
+\end{titlepage}
+
+\pagenumbering{arabic}
+
+\tableofcontents
+\newpage
+
+\chapter{Introducción}
+Este reporte resume el desarrollo de una aplicación de escritorio en Java para registrar información básica de pacientes en una clínica médica. El sistema captura folio, nombre, edad, sexo, tipo sanguíneo, teléfono y dirección, y permite organizar la información mediante una interfaz gráfica sencilla.
+
+\section{Objetivo}
+Construir una solución funcional que permitiera registrar, duplicar expediente, limpiar campos y guardar la información en Excel, cumpliendo con los puntos solicitados en la rúbrica de evaluación.
+
+\chapter{Desarrollo}
+La aplicación se estructuró en clases de modelo, servicios y ventanas. Se implementaron las clases \textit{Paciente}, \textit{Consulta} y \textit{Urgencia}, junto con sus respectivos servicios para almacenar la información en archivos Excel.
+
+La interfaz principal organiza el sistema en módulos y muestra ventanas para pacientes, consulta y urgencia. En la ventana de pacientes se añadieron los botones solicitados: \textbf{Registrar}, \textbf{Duplicar expediente}, \textbf{Guardar Excel} y \textbf{Limpiar}. En la ventana de consulta se incluyó un combobox para seleccionar el tipo de atención entre \textbf{Consulta} y \textbf{Urgencia}.
+
+\section{Evidencia visual}
+Las siguientes capturas muestran el funcionamiento del sistema. Cada nota breve explica por qué la imagen aporta evidencia al reporte.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{img/paciente_form.png}
+    \caption{Formulario de pacientes, usado para mostrar la captura inicial de los datos del paciente.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{img/paciente_registrado.png}
+    \caption{Paciente registrado, evidencia de que el alta sí se guarda y se refleja en pantalla.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{img/consulta_form.png}
+    \caption{Formulario de consulta, donde se capturan los datos del expediente de consulta.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{img/consulta_registrada.png}
+    \caption{Consulta registrada, mostrando que la información quedó almacenada correctamente.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{img/urgencia_form.png}
+    \caption{Formulario de urgencia, usado para capturar expedientes de atención urgente.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{img/urgencia_reegistrada.png}
+    \caption{Urgencia registrada, confirmando el guardado correcto del expediente de urgencia.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{img/salir_confirmacion.png}
+    \caption{Confirmación de salida, incluida para evitar cerrar el sistema por accidente.}
+\end{figure}
+
+
+\newpage
+
+
+
+\chapter{Rúbrica}
+Se presenta la rúbrica con un total del 100\%
+
+\begin{longtable}{|p{6cm}|p{2cm}|p{6cm}|}
+\hline
+\textbf{Criterio a evaluar} & \textbf{Valor} & \textbf{Aspecto cubierto} \\
+\hline
+Diseño e implementación de la interfaz gráfica & 10 pts & Ventanas, etiquetas, cajas de texto, listas desplegables y botones. \\
+\hline
+Captura y manipulación de datos solicitados & 8 pts & Captura correcta de la información requerida y asignación a variables. \\
+\hline
+Clase principal con variables privadas y encapsulamiento & 8 pts & Uso de atributos privados, métodos de acceso y protección de datos. \\
+\hline
+Aplicación de herencia con dos clases derivadas & 8 pts & Relación padre-hijo mediante extensiones en la estructura del sistema. \\
+\hline
+Uso de constructores y creación de objetos & 8 pts & Implementación del constructor vacío y con parámetros. \\
+\hline
+Implementación del constructor copia & 8 pts & Duplicación de un expediente previamente registrado. \\
+\hline
+Aplicación de sobrecarga de métodos & 8 pts & Métodos sobrecargados utilizados dentro del programa. \\
+\hline
+Registro, almacenamiento en memoria y exportación a Excel & 10 pts & Uso correcto de listas y generación del archivo Excel. \\
+\hline
+Funcionamiento general & 10 pts & Programa ordenado, legible y funcional. \\
+\hline
+Reporte técnico explicativo & 30 pts & Explicación breve y completa de los puntos solicitados. \\
+\hline
+\textbf{TOTAL} & \textbf{100 pts} & \textbf{100\%} \\
+\hline
+\end{longtable}
+
+\chapter{Códigos}
+\section{Clases base}
+\VerbatimInput{../Paciente.java}
+\VerbatimInput{../ExpedienteClinico.java}
+\VerbatimInput{../Consulta.java}
+\VerbatimInput{../Urgencia.java}
+\VerbatimInput{../Validador.java}
+
+\section{Servicios}
+\VerbatimInput{../PacienteService.java}
+\VerbatimInput{../ConsultaService.java}
+\VerbatimInput{../UrgenciaService.java}
+
+\section{Interfaz y arranque}
+\VerbatimInput{../VentanaPaciente.java}
+\VerbatimInput{../VentanaConsulta.java}
+\VerbatimInput{../ventanaUrgencia.java}
+\VerbatimInput{../SistemaTransporteUI.java}
+\VerbatimInput{../MainApp.java}
+\VerbatimInput{../Constantes.java}
+
+\chapter{Conclusión}
+El examen permitió aplicar los conceptos vistos en clase para desarrollar una solución útil y funcional. El resultado final cumple con los requisitos planteados por la maestra y alineado a la rúbrica.
+
+\end{document}
