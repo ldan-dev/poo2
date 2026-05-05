@@ -4,8 +4,19 @@
 \contentsline {chapter}{\numberline {2}Desarrollo}{3}{chapter.2}%
 \contentsline {section}{\numberline {2.1}Evidencia visual}{3}{section.2.1}%
 \contentsline {chapter}{\numberline {3}Rúbrica}{7}{chapter.3}%
-\contentsline {chapter}{\numberline {4}Códigos}{8}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Clases base}{8}{section.4.1}%
-\contentsline {section}{\numberline {4.2}Servicios}{12}{section.4.2}%
-\contentsline {section}{\numberline {4.3}Interfaz y arranque}{26}{section.4.3}%
-\contentsline {chapter}{\numberline {5}Conclusión}{43}{chapter.5}%
+\contentsline {chapter}{\numberline {4}Cumplimiento de la rúbrica}{8}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Diseño e implementación de la interfaz gráfica}{8}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Captura y manipulación de datos solicitados}{8}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Clase principal, encapsulamiento y variables privadas}{8}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Aplicación de herencia con dos clases derivadas}{9}{section.4.4}%
+\contentsline {section}{\numberline {4.5}Uso de constructores y creación de objetos}{9}{section.4.5}%
+\contentsline {section}{\numberline {4.6}Implementación del constructor copia}{9}{section.4.6}%
+\contentsline {section}{\numberline {4.7}Aplicación de sobrecarga de métodos}{10}{section.4.7}%
+\contentsline {section}{\numberline {4.8}Registro, almacenamiento en memoria y exportación a Excel}{10}{section.4.8}%
+\contentsline {section}{\numberline {4.9}Funcionamiento general}{10}{section.4.9}%
+\contentsline {section}{\numberline {4.10}Reporte técnico explicativo}{10}{section.4.10}%
+\contentsline {chapter}{\numberline {5}Códigos}{11}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Clases base}{11}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Servicios}{15}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Interfaz y arranque}{29}{section.5.3}%
+\contentsline {chapter}{\numberline {6}Conclusión}{47}{chapter.6}%

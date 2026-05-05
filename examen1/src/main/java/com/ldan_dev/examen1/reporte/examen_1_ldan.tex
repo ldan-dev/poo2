@@ -48,13 +48,13 @@
 
     \begin{flushleft}
         \hspace*{4cm}
-        \textbf{UDA:} Programación Orientada a Objetos\\
+        \textbf{UDA:} Programación Orientada a Objetos 2\\
         \hspace*{4cm}
         \textbf{DOCENTE:} M.I. Verónica Hernández Ramírez\\
         \hspace*{4cm}
         \textbf{ALUMNO:} Leonardo Daniel Aviña Neri\\
         \hspace*{4cm}
-        \textbf{FECHA DE ENTREGA:} 04/05/2026\\
+        \textbf{FECHA DE ENTREGA:} 07/05/2026\\
         \hspace*{4cm}
         \textbf{CARRERA:} Licenciatura en Ingeniería de Datos e Inteligencia Artificial
     \end{flushleft}
@@ -74,6 +74,8 @@
 
 \chapter{Introducción}
 Este reporte resume el desarrollo de una aplicación de escritorio en Java para registrar información básica de pacientes en una clínica médica. El sistema captura folio, nombre, edad, sexo, tipo sanguíneo, teléfono y dirección, y permite organizar la información mediante una interfaz gráfica sencilla.
+
+Además de describir el funcionamiento general, el documento explica de manera breve pero completa cómo el proyecto cumple cada criterio de la rúbrica de evaluación.
 
 \section{Objetivo}
 Construir una solución funcional que permitiera registrar, duplicar expediente, limpiar campos y guardar la información en Excel, cumpliendo con los puntos solicitados en la rúbrica de evaluación.
@@ -164,6 +166,143 @@ Reporte técnico explicativo & 30 pts & Explicación breve y completa de los pun
 \hline
 \end{longtable}
 
+\chapter{Cumplimiento de la rúbrica}
+\section{Diseño e implementación de la interfaz gráfica}
+La interfaz se construyó con Swing y se organizó con contenedores, etiquetas, campos de texto, listas desplegables y botones. La pantalla principal permite navegar entre módulos sin perder contexto.
+
+\begin{Verbatim}[fontsize=\small]
+JPanel menu = new JPanel();
+menu.setLayout(new GridLayout(4, 1, 0, 10));
+
+String[] opciones = {"Pacientes", "Consultas", "Urgencias", "Salir"};
+for (String opcion : opciones) {
+    JButton btn = new JButton(opcion);
+    btn.addActionListener(e -> cargarVista(opcion));
+    menu.add(btn);
+}
+\end{Verbatim}
+
+\section{Captura y manipulación de datos solicitados}
+Cada formulario captura los datos pedidos por la rúbrica y los valida antes de guardarlos. Se verifica que los campos obligatorios no estén vacíos y que los valores numéricos tengan un formato válido.
+
+\begin{Verbatim}[fontsize=\small]
+if (validador.camposVacios(nombre, edad, sexo, tipoSanguineo, telefono, direccion)) {
+    mostrarMensaje("Todos los campos son obligatorios.");
+    return;
+}
+
+int edadNumerica = Integer.parseInt(edad);
+if (!validador.esNumeroValido(edadNumerica)) {
+    mostrarMensaje("La edad debe ser un número mayor a cero.");
+    return;
+}
+\end{Verbatim}
+
+\section{Clase principal, encapsulamiento y variables privadas}
+Las clases de modelo usan atributos privados y métodos de acceso, lo que protege el estado interno de los objetos y mantiene controlada la manipulación de la información.
+
+\begin{Verbatim}[fontsize=\small]
+public abstract class ExpedienteClinico {
+
+    private int id;
+    private int folio_paciente;
+    private int folio_medico;
+    private String fecha;
+\end{Verbatim}
+
+\section{Aplicación de herencia con dos clases derivadas}
+La herencia se aplicó en las clases de expediente, donde \textit{Consulta} y \textit{Urgencia} reutilizan la estructura común de \textit{ExpedienteClinico} y agregan datos específicos.
+
+\begin{Verbatim}[fontsize=\small]
+public class Consulta extends ExpedienteClinico {
+
+    public Consulta(int id, int folio_paciente, int folio_medico, String fecha) {
+        super(id, folio_paciente, folio_medico, fecha);
+    }
+}
+\end{Verbatim}
+
+\begin{Verbatim}[fontsize=\small]
+public class Urgencia extends ExpedienteClinico {
+
+    private int tipo_urgencia;
+
+    public Urgencia(int id, int folio_paciente, int folio_medico, int tipo_urgencia, String fecha) {
+        super(id, folio_paciente, folio_medico, fecha);
+        this.tipo_urgencia = tipo_urgencia;
+    }
+}
+\end{Verbatim}
+
+\section{Uso de constructores y creación de objetos}
+El programa incluye constructores vacíos y constructores con parámetros. Esto permite crear objetos desde cero, inicializarlos al recuperar datos y construir expedientes directamente desde la interfaz.
+
+\begin{Verbatim}[fontsize=\small]
+public Consulta() {}
+
+public Consulta(int id, int folio_paciente, int folio_medico, String fecha) {
+    super(id, folio_paciente, folio_medico, fecha);
+}
+\end{Verbatim}
+
+\section{Implementación del constructor copia}
+La duplicación de expedientes se resolvió con constructores copia. Esa estrategia evita reescribir manualmente todos los campos y permite generar un nuevo registro a partir de otro existente.
+
+\begin{Verbatim}[fontsize=\small]
+public Consulta(Consulta otraConsulta) {
+    super(otraConsulta.getId(), otraConsulta.getFolio_paciente(),
+          otraConsulta.getFolio_medico(), otraConsulta.getFecha());
+}
+\end{Verbatim}
+
+\begin{Verbatim}[fontsize=\small]
+public Urgencia(Urgencia otraUrgencia) {
+    super(otraUrgencia.getId(), otraUrgencia.getFolio_paciente(),
+          otraUrgencia.getFolio_medico(), otraUrgencia.getFecha());
+    this.tipo_urgencia = otraUrgencia.getTipo_urgencia();
+}
+\end{Verbatim}
+
+\section{Aplicación de sobrecarga de métodos}
+La sobrecarga aparece en las clases de modelo porque se ofrecen varias formas de construir un objeto. El programa puede usar el constructor vacío, el constructor completo o el constructor copia según la necesidad.
+
+\begin{Verbatim}[fontsize=\small]
+public Consulta() {}
+public Consulta(int id, int folio_paciente, int folio_medico, String fecha) { ... }
+public Consulta(Consulta otraConsulta) { ... }
+\end{Verbatim}
+
+\section{Registro, almacenamiento en memoria y exportación a Excel}
+Los servicios usan Apache POI para crear y actualizar archivos Excel. Cada servicio calcula el siguiente ID disponible, crea encabezados si el archivo no existe y escribe la fila correspondiente.
+
+\begin{Verbatim}[fontsize=\small]
+File archivo = new File(ARCHIVO_PACIENTES);
+
+if (archivo.exists()) {
+    try (FileInputStream entrada = new FileInputStream(archivo);
+         XSSFWorkbook libro = new XSSFWorkbook(entrada);
+         FileOutputStream salida = new FileOutputStream(archivo)) {
+        Sheet hoja = libro.getSheet(HOJA_PACIENTES);
+        escribirPaciente(libro, hoja, paciente, salida);
+    }
+}
+\end{Verbatim}
+
+\section{Funcionamiento general}
+El sistema arranca desde una clase principal que abre la interfaz gráfica y centraliza la navegación. También incorpora confirmación de salida y limpieza de campos para mejorar la experiencia de uso.
+
+\begin{Verbatim}[fontsize=\small]
+public class MainApp {
+    public static void main(String[] args) {
+        aplicarZoomInterfaz(30);
+        SwingUtilities.invokeLater(() -> new SistemaTransporteUI().setVisible(true));
+    }
+}
+\end{Verbatim}
+
+\section{Reporte técnico explicativo}
+Este documento complementa la parte funcional del proyecto porque describe qué hace cada módulo y cómo contribuye al cumplimiento de la actividad. Cada punto de la rúbrica quedó explicado con una referencia directa al código.
+
 \chapter{Códigos}
 \section{Clases base}
 \VerbatimInput{../Paciente.java}
@@ -186,6 +325,6 @@ Reporte técnico explicativo & 30 pts & Explicación breve y completa de los pun
 \VerbatimInput{../Constantes.java}
 
 \chapter{Conclusión}
-El examen permitió aplicar los conceptos vistos en clase para desarrollar una solución útil y funcional. El resultado final cumple con los requisitos planteados por la maestra y alineado a la rúbrica.
+El examen permitió aplicar los conceptos vistos en clase para desarrollar una solución útil y funcional. El resultado final cumple con los requisitos planteados por la maestra y se alinea con la rúbrica, ya que integra interfaz gráfica, validación de datos, herencia, constructores, copia de objetos y exportación a Excel.
 
 \end{document}

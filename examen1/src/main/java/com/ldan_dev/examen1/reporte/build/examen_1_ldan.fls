@@ -1,8 +1,8 @@
-PWD /home/ldan/Documents/0_uni/4to_sem/poo2/poo2_java/src/main/java/com/ldan_dev/examen_1/reporte
+PWD /home/ldan/Documents/0_uni/4to_sem/poo2/examen1/src/main/java/com/ldan_dev/examen1/reporte
 INPUT /usr/share/texlive/texmf-dist/web2c/texmf.cnf
 INPUT /usr/share/texlive/texmf-dist/web2c/texmf.cnf
 INPUT /var/lib/texmf/web2c/pdftex/pdflatex.fmt
-INPUT /home/ldan/Documents/0_uni/4to_sem/poo2/poo2_java/src/main/java/com/ldan_dev/examen_1/reporte/examen_1_ldan.tex
+INPUT /home/ldan/Documents/0_uni/4to_sem/poo2/examen1/src/main/java/com/ldan_dev/examen1/reporte/examen_1_ldan.tex
 OUTPUT build/examen_1_ldan.log
 INPUT /usr/share/texlive/texmf-dist/tex/latex/base/report.cls
 INPUT /usr/share/texlive/texmf-dist/tex/latex/base/report.cls
@@ -595,6 +595,8 @@ INPUT ./img/salir_confirmacion.png
 INPUT img/salir_confirmacion.png
 INPUT ./img/salir_confirmacion.png
 INPUT ./img/salir_confirmacion.png
+INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmr9.tfm
+INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmtt9.tfm
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmr8.tfm
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmtt8.tfm
 INPUT ../Paciente.java
@@ -619,3 +621,4 @@ INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt8.pfb
+INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt9.pfb
