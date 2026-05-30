@@ -845,8 +845,17 @@ extends JFrame {
                 JOptionPane.showMessageDialog(this, "El tel\u00e9fono debe contener 10 n\u00fameros");
                 return;
             }
+            Viaje viaje = new Viaje(
+                txtIdViaje.getText(), txtFecha.getText(), txtHoraSalida.getText(), txtHoraLlegada.getText(),
+                (String)cmbEstado.getSelectedItem(), txtIdOperador.getText(), txtNombreOperador.getText(),
+                txtLicencia.getText(), txtTelefono.getText(), txtIdVehiculo.getText(), txtMarca.getText(),
+                txtModelo.getText(), txtPlacas.getText(), txtRuta.getText(), txtOrigen.getText(),
+                txtDestino.getText(), txtDistancia.getText(), txtTiempo.getText(), txtObs.getText()
+            );
+            ExcelViajeUtil.guardarViaje(viaje);
+
             modelo.addRow(new Object[]{txtIdViaje.getText(), txtFecha.getText(), txtNombreOperador.getText(), txtMarca.getText(), txtRuta.getText(), cmbEstado.getSelectedItem()});
-            JOptionPane.showMessageDialog(this, "Viaje registrado correctamente");
+            JOptionPane.showMessageDialog(this, "Viaje guardado en Excel correctamente");
             txtIdViaje.setText(this.generarIdViaje());
         });
         JPanel superior = new JPanel(new GridLayout(4, 1, 10, 10));
@@ -883,8 +892,12 @@ extends JFrame {
         JScrollPane scroll = new JScrollPane(tabla);
         btnMostrar.addActionListener(e -> {
             modelo.setRowCount(0);
-            modelo.addRow(new Object[]{"VJ-0001", "24/05/2026", "Juan P\u00e9rez", "Toyota Hilux", "Salamanca", "Programado"});
-            modelo.addRow(new Object[]{"VJ-0002", "24/05/2026", "Pedro L\u00f3pez", "Ford Ranger", "Irapuato", "Finalizado"});
+            java.util.List<Viaje> viajes = ExcelViajeUtil.obtenerViajes();
+            for (Viaje v : viajes) {
+                modelo.addRow(new Object[]{
+                    v.getIdViaje(), v.getFecha(), v.getNombreOperador(), v.getMarca(), v.getRuta(), v.getEstado()
+                });
+            }
         });
         panel.add((Component)panelBusqueda, "North");
         panel.add((Component)scroll, "Center");
@@ -1017,10 +1030,24 @@ extends JFrame {
             }
             try {
                 double litros = Double.parseDouble(txtLitros.getText());
+                double costoLitro = Double.parseDouble(txtCostoLitro.getText());
                 double total = Double.parseDouble(txtTotal.getText());
+                double kmInicial = Double.parseDouble(txtKmInicial.getText());
+                double kmFinal = Double.parseDouble(txtKmFinal.getText());
+                double kmRecorridos = Double.parseDouble(txtKmRecorridos.getText());
                 double rendimiento = Double.parseDouble(txtRendimiento.getText());
+                
+                Combustible combustible = new Combustible(
+                    txtId.getText(), txtFecha.getText(), txtHora.getText(), txtIdVehiculo.getText(),
+                    txtPlacas.getText(), txtMarca.getText(), txtModelo.getText(), txtOperador.getText(),
+                    (String)cmbTipo.getSelectedItem(), litros, costoLitro, total, kmInicial, kmFinal,
+                    kmRecorridos, rendimiento, txtGasolinera.getText(), (String)cmbPago.getSelectedItem(),
+                    txtObservaciones.getText()
+                );
+                ExcelCombustibleUtil.guardarCombustible(combustible);
+                
                 modelo.addRow(new Object[]{txtId.getText(), txtMarca.getText(), litros, total, String.format("%.2f", rendimiento)});
-                JOptionPane.showMessageDialog(this, "Registro guardado correctamente");
+                JOptionPane.showMessageDialog(this, "Registro guardado correctamente en Excel.");
                 txtId.setText(this.generarIdCombustible());
             }
             catch (Exception ex) {
@@ -1053,7 +1080,10 @@ extends JFrame {
         JScrollPane scroll = new JScrollPane(tabla);
         btnMostrar.addActionListener(e -> {
             modelo.setRowCount(0);
-            modelo.addRow(new Object[]{"CB-0001", "24/05/2026", "Toyota Hilux", "45", "$1200", "15 km/l"});
+            java.util.List<Combustible> combustibles = ExcelCombustibleUtil.obtenerCombustibles();
+            for (Combustible c : combustibles) {
+                modelo.addRow(new Object[]{c.getIdRegistro(), c.getFecha(), c.getMarca(), c.getLitros(), "$" + String.format("%.2f", c.getTotal()), String.format("%.2f", c.getRendimiento()) + " km/l"});
+            }
         });
         panel.add((Component)busqueda, "North");
         panel.add((Component)scroll, "Center");
@@ -1162,12 +1192,23 @@ extends JFrame {
                 double ref = Double.parseDouble(txtCostoRefacciones.getText());
                 double total = mano + ref;
                 txtCostoTotal.setText(String.valueOf(total));
+                
+                Mantenimiento mant = new Mantenimiento(
+                    txtId.getText(), txtFecha.getText(), txtHora.getText(), txtIdVehiculo.getText(),
+                    txtPlacas.getText(), txtMarca.getText(), txtModelo.getText(), txtOperador.getText(),
+                    txtKilometraje.getText(), (String)cmbTipo.getSelectedItem(), txtDescripcion.getText(),
+                    txtDiagnostico.getText(), txtTrabajo.getText(), txtRefacciones.getText(), txtTaller.getText(),
+                    txtTecnico.getText(), mano, ref, total, txtFechaProximo.getText(), txtKmProximo.getText(),
+                    (String)cmbEstado.getSelectedItem(), txtObs.getText(), txtRutaFoto.getText(), txtRutaFactura.getText()
+                );
+                ExcelMantenimientoUtil.guardarMantenimiento(mant);
+                
                 modelo.addRow(new Object[]{txtId.getText(), txtPlacas.getText(), cmbTipo.getSelectedItem(), total, cmbEstado.getSelectedItem()});
-                JOptionPane.showMessageDialog(this, "Mantenimiento guardado");
+                JOptionPane.showMessageDialog(this, "Mantenimiento guardado en Excel");
                 txtId.setText(this.generarIdMantenimiento());
             }
             catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, "Error en datos");
+                JOptionPane.showMessageDialog(this, "Error en datos num\u00e9ricos");
             }
         });
         panel.add((Component)form, "North");
@@ -1196,8 +1237,10 @@ extends JFrame {
         JScrollPane scroll = new JScrollPane(tabla);
         btnMostrar.addActionListener(e -> {
             modelo.setRowCount(0);
-            modelo.addRow(new Object[]{"MT-0001", "Toyota Hilux", "Preventivo", "25/05/2026", "$4500", "Finalizado"});
-            modelo.addRow(new Object[]{"MT-0002", "Ford Ranger", "Motor", "26/05/2026", "$12000", "En Taller"});
+            java.util.List<Mantenimiento> mantenimientos = ExcelMantenimientoUtil.obtenerMantenimientos();
+            for (Mantenimiento m : mantenimientos) {
+                modelo.addRow(new Object[]{m.getIdMantenimiento(), m.getMarca() + " " + m.getModelo(), m.getTipoMantenimiento(), m.getFecha(), "$" + m.getCostoTotal(), m.getEstado()});
+            }
         });
         panel.add((Component)busqueda, "North");
         panel.add((Component)scroll, "Center");

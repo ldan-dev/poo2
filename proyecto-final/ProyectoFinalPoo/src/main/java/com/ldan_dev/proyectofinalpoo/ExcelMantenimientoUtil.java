@@ -9,7 +9,11 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+
+import java.util.List;
+import java.util.ArrayList;
 
 public class ExcelMantenimientoUtil {
     private static final String ARCHIVO = "SistemaTransporte.xlsx";
@@ -71,6 +75,59 @@ public class ExcelMantenimientoUtil {
         catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    public static List<Mantenimiento> obtenerMantenimientos() {
+        List<Mantenimiento> lista = new ArrayList<>();
+        try {
+            File archivo = new File(ARCHIVO);
+            if (!archivo.exists()) return lista;
+            FileInputStream fis = new FileInputStream(archivo);
+            XSSFWorkbook workbook = new XSSFWorkbook(fis);
+            Sheet hoja = workbook.getSheet("Mantenimiento");
+            if (hoja == null) {
+                workbook.close(); fis.close(); return lista;
+            }
+            int filas = hoja.getLastRowNum();
+            DataFormatter formatter = new DataFormatter();
+            for (int i = 1; i <= filas; ++i) {
+                Row fila = hoja.getRow(i);
+                if (fila == null) continue;
+                String id = formatter.formatCellValue(fila.getCell(0));
+                String fecha = formatter.formatCellValue(fila.getCell(1));
+                String hora = formatter.formatCellValue(fila.getCell(2));
+                String idVehiculo = formatter.formatCellValue(fila.getCell(3));
+                String placas = formatter.formatCellValue(fila.getCell(4));
+                String marca = formatter.formatCellValue(fila.getCell(5));
+                String modelo = formatter.formatCellValue(fila.getCell(6));
+                String operador = formatter.formatCellValue(fila.getCell(7));
+                String kilometraje = formatter.formatCellValue(fila.getCell(8));
+                String tipo = formatter.formatCellValue(fila.getCell(9));
+                String descripcion = formatter.formatCellValue(fila.getCell(10));
+                String diagnostico = formatter.formatCellValue(fila.getCell(11));
+                String trabajo = formatter.formatCellValue(fila.getCell(12));
+                String refacciones = formatter.formatCellValue(fila.getCell(13));
+                String taller = formatter.formatCellValue(fila.getCell(14));
+                String tecnico = formatter.formatCellValue(fila.getCell(15));
+                double costoMO = 0, costoRef = 0, costoTotal = 0;
+                try { costoMO = Double.parseDouble(formatter.formatCellValue(fila.getCell(16))); } catch(Exception e){}
+                try { costoRef = Double.parseDouble(formatter.formatCellValue(fila.getCell(17))); } catch(Exception e){}
+                try { costoTotal = Double.parseDouble(formatter.formatCellValue(fila.getCell(18))); } catch(Exception e){}
+                String fechaProx = formatter.formatCellValue(fila.getCell(19));
+                String kmProx = formatter.formatCellValue(fila.getCell(20));
+                String estado = formatter.formatCellValue(fila.getCell(21));
+                String observaciones = formatter.formatCellValue(fila.getCell(22));
+                String rutaFoto = formatter.formatCellValue(fila.getCell(23));
+                String rutaFactura = formatter.formatCellValue(fila.getCell(24));
+
+                lista.add(new Mantenimiento(id, fecha, hora, idVehiculo, placas, marca, modelo, operador, kilometraje, tipo, descripcion, diagnostico, trabajo, refacciones, taller, tecnico, costoMO, costoRef, costoTotal, fechaProx, kmProx, estado, observaciones, rutaFoto, rutaFactura));
+            }
+            workbook.close();
+            fis.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return lista;
     }
 }
 
