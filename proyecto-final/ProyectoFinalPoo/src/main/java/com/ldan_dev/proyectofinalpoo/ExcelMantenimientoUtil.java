@@ -1,9 +1,9 @@
 /*
  * Decompiled with CFR 0.152.
  */
-package com.ldan.sistematransporte;
+package com.ldan_dev.proyectofinalpoo;
 
-import com.ldan.sistematransporte.Mantenimiento;
+import com.ldan_dev.proyectofinalpoo.Mantenimiento;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -12,7 +12,7 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 public class ExcelMantenimientoUtil {
-    private static final String ARCHIVO = "mantenimiento.xlsx";
+    private static final String ARCHIVO = "SistemaTransporte.xlsx";
 
     public static void guardarMantenimiento(Mantenimiento mantenimiento) {
         try {
@@ -23,8 +23,12 @@ public class ExcelMantenimientoUtil {
                 FileInputStream fis = new FileInputStream(archivo);
                 libro = new XSSFWorkbook(fis);
                 hoja = libro.getSheet("Mantenimiento");
+                fis.close();
             } else {
                 libro = new XSSFWorkbook();
+                hoja = null;
+            }
+            if (hoja == null) {
                 hoja = libro.createSheet("Mantenimiento");
                 Row encabezado = hoja.createRow(0);
                 String[] columnas = new String[]{"ID", "Fecha", "Hora", "ID Vehiculo", "Placas", "Marca", "Modelo", "Operador", "Kilometraje", "Tipo", "Descripcion", "Diagnostico", "Trabajo", "Refacciones", "Taller", "Tecnico", "Costo Mano Obra", "Costo Refacciones", "Costo Total", "Fecha Proximo Servicio", "Proximo Kilometraje", "Estado", "Observaciones", "Ruta Foto", "Ruta Factura"};

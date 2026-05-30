@@ -1,15 +1,19 @@
 /*
  * Decompiled with CFR 0.152.
  */
-package com.ldan.sistematransporte;
+package com.ldan_dev.proyectofinalpoo;
 
-import com.ldan.sistematransporte.Operador;
+import com.ldan_dev.proyectofinalpoo.Operador;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+
+import java.util.List;
+import java.util.ArrayList;
 
 public class ExcelOperadorUtil {
     private static final String ARCHIVO = "SistemaTransporte.xlsx";
@@ -18,7 +22,7 @@ public class ExcelOperadorUtil {
         try {
             File archivo = new File(ARCHIVO);
             if (!archivo.exists()) {
-                return "000001";
+                return "OP-0001";
             }
             FileInputStream fis = new FileInputStream(archivo);
             XSSFWorkbook workbook = new XSSFWorkbook(fis);
@@ -26,24 +30,34 @@ public class ExcelOperadorUtil {
             if (hoja == null) {
                 workbook.close();
                 fis.close();
-                return "000001";
+                return "OP-0001";
             }
             int ultimaFila = hoja.getLastRowNum();
             if (ultimaFila == 0) {
                 workbook.close();
                 fis.close();
-                return "000001";
+                return "OP-0001";
             }
             Row fila = hoja.getRow(ultimaFila);
-            String ultimoId = fila.getCell(0).getStringCellValue();
-            int numero = Integer.parseInt(ultimoId);
+            DataFormatter formatter = new DataFormatter();
+            String ultimoId = formatter.formatCellValue(fila.getCell(0));
+            int numero = 0;
+            if (ultimoId.startsWith("OP-")) {
+                numero = Integer.parseInt(ultimoId.substring(3));
+            } else {
+                try {
+                    numero = Integer.parseInt(ultimoId);
+                } catch (NumberFormatException ex) {
+                    numero = 0;
+                }
+            }
             workbook.close();
             fis.close();
-            return String.format("%06d", ++numero);
+            return String.format("OP-%04d", ++numero);
         }
         catch (Exception e) {
             e.printStackTrace();
-            return "000001";
+            return "OP-0001";
         }
     }
 
@@ -101,6 +115,48 @@ public class ExcelOperadorUtil {
         }
     }
 
+    public static List<Operador> obtenerOperadores() {
+        List<Operador> lista = new ArrayList<>();
+        try {
+            File archivo = new File(ARCHIVO);
+            if (!archivo.exists()) {
+                return lista;
+            }
+            FileInputStream fis = new FileInputStream(archivo);
+            XSSFWorkbook workbook = new XSSFWorkbook(fis);
+            Sheet hoja = workbook.getSheet("Operadores");
+            if (hoja == null) {
+                workbook.close();
+                fis.close();
+                return lista;
+            }
+            int filas = hoja.getLastRowNum();
+            DataFormatter formatter = new DataFormatter();
+            for (int i = 1; i <= filas; ++i) {
+                Row fila = hoja.getRow(i);
+                if (fila == null) continue;
+                Operador op = new Operador();
+                op.setId(formatter.formatCellValue(fila.getCell(0)));
+                op.setNombre(formatter.formatCellValue(fila.getCell(1)));
+                op.setApellidoP(formatter.formatCellValue(fila.getCell(2)));
+                op.setApellidoM(formatter.formatCellValue(fila.getCell(3)));
+                try { op.setEdad(Integer.parseInt(formatter.formatCellValue(fila.getCell(4)))); } catch (Exception e){}
+                op.setTelefono(formatter.formatCellValue(fila.getCell(5)));
+                op.setLicencia(formatter.formatCellValue(fila.getCell(6)));
+                try { op.setSalario(Double.parseDouble(formatter.formatCellValue(fila.getCell(7)))); } catch (Exception e){}
+                op.setRol(formatter.formatCellValue(fila.getCell(8)));
+                op.setUsuario(formatter.formatCellValue(fila.getCell(9)));
+                op.setLogin(formatter.formatCellValue(fila.getCell(10)));
+                lista.add(op);
+            }
+            workbook.close();
+            fis.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return lista;
+    }
+
     public static boolean validarLogin(String usuario, String login) {
         if (usuario.equals("admin") && login.equals("12345")) {
             return true;
@@ -119,11 +175,12 @@ public class ExcelOperadorUtil {
                 return false;
             }
             int filas = hoja.getLastRowNum();
+            DataFormatter formatter = new DataFormatter();
             for (int i = 1; i <= filas; ++i) {
                 Row fila = hoja.getRow(i);
                 if (fila == null) continue;
-                String usuarioExcel = fila.getCell(9).getStringCellValue();
-                String loginExcel = fila.getCell(10).getStringCellValue();
+                String usuarioExcel = formatter.formatCellValue(fila.getCell(9));
+                String loginExcel = formatter.formatCellValue(fila.getCell(10));
                 if (!usuarioExcel.equals(usuario) || !loginExcel.equals(login)) continue;
                 workbook.close();
                 fis.close();

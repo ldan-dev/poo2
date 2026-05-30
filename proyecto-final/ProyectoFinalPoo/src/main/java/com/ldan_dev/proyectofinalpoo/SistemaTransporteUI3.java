@@ -1,7 +1,7 @@
 /*
  * Decompiled with CFR 0.152.
  */
-package com.ldan.proyectofinalpoo;
+package com.ldan_dev.proyectofinalpoo;
 
 
 
@@ -37,6 +37,8 @@ import javax.swing.JTextField;
 import javax.swing.SpinnerDateModel;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingUtilities;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 
 public class SistemaTransporteUI3
@@ -513,13 +515,10 @@ extends JFrame {
         panelFoto.add((Component)lblFotoOperador, "Center");
         panelFoto.add((Component)btnFotoOperador, "South");
         JPanel form = new JPanel(new GridLayout(8, 4, 5, 5));
-        JTextField txtId = new JTextField(this.generarIdOperador());
+        JTextField txtId = new JTextField(ExcelOperadorUtil.generarIdOperador());
         txtId.setEnabled(false);
         txtId.setBackground(Color.LIGHT_GRAY);
         JTextField txtNombre = this.crearCampo();
-        new JTextField(this.generarIdOperador());
-        txtId.setEnabled(false);
-        txtId.setBackground(Color.LIGHT_GRAY);
         JTextField txtApellidoP = this.crearCampo();
         JTextField txtApellidoM = this.crearCampo();
         JSpinner spEdad = new JSpinner(new SpinnerNumberModel(18, 0, 60, 1));
@@ -556,6 +555,7 @@ extends JFrame {
         form.add(new JLabel("Ruta Foto"));
         form.add(txtRutaFotoOperador);
         DefaultTableModel modelo = new DefaultTableModel(new String[]{"ID", "Nombre", "Telefono", "Licencia", "Veh\u00edculo", "Rol"}, 0);
+        actualizarTablaOperadores(modelo);
         JTable tabla = new JTable(modelo);
         JButton btnGuardar = this.crearBoton("Guardar Operador");
         JPanel botones = new JPanel();
@@ -569,7 +569,25 @@ extends JFrame {
                 JOptionPane.showMessageDialog(this, "El tel\u00e9fono debe contener 10 n\u00fameros");
                 return;
             }
-            modelo.addRow(new Object[]{txtId.getText(), txtNombre.getText(), txtTelefono.getText(), cmbLicencia.getSelectedItem(), "Ninguno", cmbRol.getSelectedItem()});
+            Operador op = new Operador();
+            op.setId(txtId.getText());
+            op.setNombre(txtNombre.getText());
+            op.setApellidoP(txtApellidoP.getText());
+            op.setApellidoM(txtApellidoM.getText());
+            op.setEdad((Integer)spEdad.getValue());
+            op.setTelefono(txtTelefono.getText());
+            op.setLicencia((String)cmbLicencia.getSelectedItem());
+            try { op.setSalario(Double.parseDouble(txtSalario.getText())); } catch (Exception ex) { op.setSalario(0.0); }
+            op.setRol((String)cmbRol.getSelectedItem());
+            op.setUsuario(txtUsuario.getText());
+            op.setLogin(txtPassword.getText());
+            op.setRutaFoto(txtRutaFotoOperador.getText());
+            
+            ExcelOperadorUtil.guardarOperador(op);
+            JOptionPane.showMessageDialog(this, "Operador guardado correctamente en Excel.");
+            
+            actualizarTablaOperadores(modelo);
+            txtId.setText(ExcelOperadorUtil.generarIdOperador());
         });
         JPanel superior = new JPanel(new BorderLayout());
         superior.add((Component)panelFoto, "West");
@@ -578,6 +596,21 @@ extends JFrame {
         panel.add((Component)new JScrollPane(tabla), "Center");
         panel.add((Component)botones, "South");
         return panel;
+    }
+
+    private void actualizarTablaOperadores(DefaultTableModel modelo) {
+        modelo.setRowCount(0);
+        java.util.List<Operador> operadores = ExcelOperadorUtil.obtenerOperadores();
+        for (Operador op : operadores) {
+            modelo.addRow(new Object[]{
+                op.getId(),
+                op.getNombre() + " " + op.getApellidoP(),
+                op.getTelefono(),
+                op.getLicencia(),
+                "Ninguno", // vehiculo asignado logica pendiente
+                op.getRol()
+            });
+        }
     }
 
     private JPanel crearPanelAsignacionVehicular() {
@@ -929,6 +962,46 @@ extends JFrame {
         form.add(txtGasolinera);
         form.add(new JLabel("M\u00e9todo Pago"));
         form.add(cmbPago);
+        
+        txtTotal.setEditable(false);
+        txtKmRecorridos.setEditable(false);
+        txtRendimiento.setEditable(false);
+        
+        DocumentListener calculoListener = new DocumentListener() {
+            public void insertUpdate(DocumentEvent e) { calcularValores(); }
+            public void removeUpdate(DocumentEvent e) { calcularValores(); }
+            public void changedUpdate(DocumentEvent e) { calcularValores(); }
+            
+            private void calcularValores() {
+                try {
+                    double litros = Double.parseDouble(txtLitros.getText().isEmpty() ? "0" : txtLitros.getText());
+                    double costoLitro = Double.parseDouble(txtCostoLitro.getText().isEmpty() ? "0" : txtCostoLitro.getText());
+                    double kmInicial = Double.parseDouble(txtKmInicial.getText().isEmpty() ? "0" : txtKmInicial.getText());
+                    double kmFinal = Double.parseDouble(txtKmFinal.getText().isEmpty() ? "0" : txtKmFinal.getText());
+                    
+                    double total = litros * costoLitro;
+                    txtTotal.setText(String.format("%.2f", total));
+                    
+                    double kmRecorridos = kmFinal - kmInicial;
+                    txtKmRecorridos.setText(String.format("%.2f", kmRecorridos));
+                    
+                    if (litros > 0) {
+                        double rendimiento = kmRecorridos / litros;
+                        txtRendimiento.setText(String.format("%.2f", rendimiento));
+                    } else {
+                        txtRendimiento.setText("0.00");
+                    }
+                } catch (NumberFormatException ex) {
+                    // Ignorar errores parciales durante la escritura
+                }
+            }
+        };
+        
+        txtLitros.getDocument().addDocumentListener(calculoListener);
+        txtCostoLitro.getDocument().addDocumentListener(calculoListener);
+        txtKmInicial.getDocument().addDocumentListener(calculoListener);
+        txtKmFinal.getDocument().addDocumentListener(calculoListener);
+
         DefaultTableModel modelo = new DefaultTableModel(new String[]{"ID", "Veh\u00edculo", "Litros", "Total", "Rendimiento"}, 0);
         JTable tabla = new JTable(modelo);
         JScrollPane scrollTabla = new JScrollPane(tabla);
@@ -944,15 +1017,8 @@ extends JFrame {
             }
             try {
                 double litros = Double.parseDouble(txtLitros.getText());
-                double costoLitro = Double.parseDouble(txtCostoLitro.getText());
-                double total = litros * costoLitro;
-                txtTotal.setText(String.valueOf(total));
-                double kmInicial = Double.parseDouble(txtKmInicial.getText());
-                double kmFinal = Double.parseDouble(txtKmFinal.getText());
-                double kmRecorridos = kmFinal - kmInicial;
-                txtKmRecorridos.setText(String.valueOf(kmRecorridos));
-                double rendimiento = kmRecorridos / litros;
-                txtRendimiento.setText(String.format("%.2f", rendimiento));
+                double total = Double.parseDouble(txtTotal.getText());
+                double rendimiento = Double.parseDouble(txtRendimiento.getText());
                 modelo.addRow(new Object[]{txtId.getText(), txtMarca.getText(), litros, total, String.format("%.2f", rendimiento)});
                 JOptionPane.showMessageDialog(this, "Registro guardado correctamente");
                 txtId.setText(this.generarIdCombustible());

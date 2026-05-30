@@ -1,9 +1,9 @@
 /*
  * Decompiled with CFR 0.152.
  */
-package com.ldan.sistematransporte;
+package com.ldan_dev.proyectofinalpoo;
 
-import com.ldan.sistematransporte.Combustible;
+import com.ldan_dev.proyectofinalpoo.Combustible;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -12,7 +12,7 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 public class ExcelCombustibleUtil {
-    private static final String ARCHIVO = "combustible.xlsx";
+    private static final String ARCHIVO = "SistemaTransporte.xlsx";
 
     public static void guardarCombustible(Combustible combustible) {
         try {
@@ -24,8 +24,12 @@ public class ExcelCombustibleUtil {
                 FileInputStream fis = new FileInputStream(archivo);
                 libro = new XSSFWorkbook(fis);
                 hoja = libro.getSheet("Combustible");
+                fis.close();
             } else {
                 libro = new XSSFWorkbook();
+                hoja = null;
+            }
+            if (hoja == null) {
                 hoja = libro.createSheet("Combustible");
                 Row encabezado = hoja.createRow(0);
                 String[] columnas = new String[]{"ID Registro", "Fecha", "Hora", "ID Vehiculo", "Placas", "Marca", "Modelo", "Operador", "Tipo Combustible", "Litros", "Costo Litro", "Total", "Kilometraje Inicial", "Kilometraje Final", "Kilometros Recorridos", "Rendimiento", "Gasolinera", "Metodo Pago", "Observaciones"};

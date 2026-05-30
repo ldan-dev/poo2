@@ -1,7 +1,7 @@
 /*
  * Decompiled with CFR 0.152.
  */
-package com.ldan.sistematransporte;
+package com.ldan_dev.proyectofinalpoo;
 
 public class Vehiculo {
     private String idVehiculo;

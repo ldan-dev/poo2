@@ -1,7 +1,7 @@
 /*
  * Decompiled with CFR 0.152.
  */
-package com.ldan.sistematransporte;
+package com.ldan_dev.proyectofinalpoo;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -57,10 +57,11 @@ extends JPanel {
         panel.add(new JTextField());
         panel.add(new JLabel("Tel\u00e9fono:"));
         panel.add(new JTextField());
-        panel.add(new JLabel("Direcci\u00f3n de carga:"));
-        panel.add(new JTextField());
-        panel.add(new JLabel("Direcci\u00f3n de descarga:"));
-        panel.add(new JTextField());
+        String[] estadosMexico = {"Aguascalientes", "Baja California", "Baja California Sur", "Campeche", "Chiapas", "Chihuahua", "Coahuila", "Colima", "Ciudad de México", "Durango", "Guanajuato", "Guerrero", "Hidalgo", "Jalisco", "Estado de México", "Michoacán", "Morelos", "Nayarit", "Nuevo León", "Oaxaca", "Puebla", "Querétaro", "Quintana Roo", "San Luis Potosí", "Sinaloa", "Sonora", "Tabasco", "Tamaulipas", "Tlaxcala", "Veracruz", "Yucatán", "Zacatecas"};
+        panel.add(new JLabel("Origen (Estado):"));
+        panel.add(new JComboBox<String>(estadosMexico));
+        panel.add(new JLabel("Destino (Estado):"));
+        panel.add(new JComboBox<String>(estadosMexico));
         panel.add(new JLabel("Tipo de mercanc\u00eda:"));
         panel.add(new JTextField());
         return panel;
