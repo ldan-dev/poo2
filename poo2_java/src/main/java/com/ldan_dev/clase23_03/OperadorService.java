@@ -86,9 +86,9 @@ public class OperadorService {
         return operadores;
     }
 
-    public Operador buscarOperadorPorId(int idBuscado) {
+    public Operador buscarOperadorPorId(String idBuscado) {
         for (Operador operador : obtenerTodosLosOperadores()) {
-            if (operador.getId() == idBuscado) {
+            if (operador.getId().equals(idBuscado)) {
                 return operador;
             }
         }
@@ -100,7 +100,7 @@ public class OperadorService {
         boolean encontrado = false;
 
         for (int i = 0; i < operadores.size(); i++) {
-            if (operadores.get(i).getId() == operadorActualizado.getId()) {
+            if (operadores.get(i).getId().equals(operadorActualizado.getId())) {
                 operadores.set(i, operadorActualizado);
                 encontrado = true;
                 break;
@@ -115,9 +115,9 @@ public class OperadorService {
         return true;
     }
 
-    public boolean eliminarOperadorPorId(int idBuscado) throws IOException {
+    public boolean eliminarOperadorPorId(String idBuscado) throws IOException {
         List<Operador> operadores = obtenerTodosLosOperadores();
-        boolean eliminado = operadores.removeIf(operador -> operador.getId() == idBuscado);
+        boolean eliminado = operadores.removeIf(operador -> operador.getId().equals(idBuscado));
 
         if (!eliminado) {
             return false;
@@ -153,17 +153,17 @@ public class OperadorService {
         }
     }
 
-    public int obtenerSiguienteId() {
+    public String obtenerSiguienteId() {
         File archivo = new File(ARCHIVO_OPERADORES);
         if (!archivo.exists()) {
-            return 1;
+            return "1";
         }
 
-           try (FileInputStream entrada = new FileInputStream(archivo);
-               XSSFWorkbook libro = new XSSFWorkbook(entrada)) {
+        try (FileInputStream entrada = new FileInputStream(archivo);
+             XSSFWorkbook libro = new XSSFWorkbook(entrada)) {
             Sheet hoja = libro.getSheet(HOJA_OPERADORES);
             if (hoja == null) {
-                return 1;
+                return "1";
             }
 
             DataFormatter formatter = new DataFormatter();
@@ -174,14 +174,18 @@ public class OperadorService {
                 }
                 String valor = formatter.formatCellValue(fila.getCell(0)).trim();
                 if (!valor.isEmpty()) {
-                    return Integer.parseInt(valor) + 1;
+                    try {
+                        return String.valueOf(Integer.parseInt(valor) + 1);
+                    } catch (NumberFormatException e) {
+                        return "1";
+                    }
                 }
             }
-        } catch (IOException | NumberFormatException e) {
-            return 1;
+        } catch (IOException e) {
+            return "1";
         }
 
-        return 1;
+        return "1";
     }
 
     public String copiarFotoOperador(File fotoOrigen, String nombreOperador) throws IOException {
@@ -204,17 +208,15 @@ public class OperadorService {
         File archivo = new File(ARCHIVO_OPERADORES);
 
         if (!archivo.exists()) {
-            System.out.println("No existe el archivo: " + ARCHIVO_OPERADORES);
             return null;
         }
 
-           try (FileInputStream fis = new FileInputStream(archivo);
-               XSSFWorkbook workbook = new XSSFWorkbook(fis)) {
+        try (FileInputStream fis = new FileInputStream(archivo);
+             XSSFWorkbook workbook = new XSSFWorkbook(fis)) {
 
             Sheet hoja = workbook.getSheet(HOJA_OPERADORES);
 
             if (hoja == null) {
-                System.out.println("No existe la hoja: " + HOJA_OPERADORES);
                 return null;
             }
 
@@ -230,37 +232,12 @@ public class OperadorService {
                 String nombreExcel = formatter.formatCellValue(fila.getCell(1)).trim();
 
                 if (nombreExcel.equalsIgnoreCase(nombreBuscado.trim())) {
-                    int id = Integer.parseInt(formatter.formatCellValue(fila.getCell(0)).trim());
-                    String nss = obtenerValorColumna(fila, formatter, 2);
-                    int edad;
-                    String licencia;
-                    int antiguedad;
-                    double salario;
-                    String rutaFoto;
-
-                    if (fila.getLastCellNum() >= 8) {
-                        edad = Integer.parseInt(obtenerValorColumna(fila, formatter, 3));
-                        licencia = obtenerValorColumna(fila, formatter, 4);
-                        antiguedad = Integer.parseInt(obtenerValorColumna(fila, formatter, 5));
-                        salario = Double.parseDouble(obtenerValorColumna(fila, formatter, 6));
-                        rutaFoto = obtenerValorColumna(fila, formatter, 7);
-                    } else {
-                        edad = Integer.parseInt(obtenerValorColumna(fila, formatter, 2));
-                        licencia = obtenerValorColumna(fila, formatter, 3);
-                        antiguedad = Integer.parseInt(obtenerValorColumna(fila, formatter, 4));
-                        salario = Double.parseDouble(obtenerValorColumna(fila, formatter, 5));
-                        rutaFoto = obtenerValorColumna(fila, formatter, 6);
-                        nss = "";
-                    }
-
-                    return new Operador(id, nombreExcel, nss, edad, licencia, antiguedad, salario, rutaFoto);
+                    return leerOperadorDesdeFila(fila, formatter);
                 }
             }
 
         } catch (IOException e) {
-            System.out.println("Error al leer el archivo de operadores: " + e.getMessage());
-        } catch (NumberFormatException e) {
-            System.out.println("Error al convertir datos numéricos del archivo Excel.");
+            return null;
         }
 
         return null;
@@ -270,44 +247,65 @@ public class OperadorService {
         Row encabezado = hoja.createRow(0);
         encabezado.createCell(0).setCellValue("ID");
         encabezado.createCell(1).setCellValue("Nombre");
-        encabezado.createCell(2).setCellValue("NSS");
-        encabezado.createCell(3).setCellValue("Edad");
-        encabezado.createCell(4).setCellValue("Licencia");
-        encabezado.createCell(5).setCellValue("Antiguedad");
-        encabezado.createCell(6).setCellValue("Salario");
-        encabezado.createCell(7).setCellValue("Foto");
+        encabezado.createCell(2).setCellValue("ApellidoP");
+        encabezado.createCell(3).setCellValue("ApellidoM");
+        encabezado.createCell(4).setCellValue("Edad");
+        encabezado.createCell(5).setCellValue("Sexo");
+        encabezado.createCell(6).setCellValue("Telefono");
+        encabezado.createCell(7).setCellValue("Correo");
+        encabezado.createCell(8).setCellValue("Direccion");
+        encabezado.createCell(9).setCellValue("CURP");
+        encabezado.createCell(10).setCellValue("RFC");
+        encabezado.createCell(11).setCellValue("NSS");
+        encabezado.createCell(12).setCellValue("Nacionalidad");
+        encabezado.createCell(13).setCellValue("Salario");
+        encabezado.createCell(14).setCellValue("Licencia");
+        encabezado.createCell(15).setCellValue("Antiguedad");
+        encabezado.createCell(16).setCellValue("Turno");
+        encabezado.createCell(17).setCellValue("Contrato");
+        encabezado.createCell(18).setCellValue("Estado");
+        encabezado.createCell(19).setCellValue("Usuario");
+        encabezado.createCell(20).setCellValue("Password");
+        encabezado.createCell(21).setCellValue("Rol");
+        encabezado.createCell(22).setCellValue("Foto");
     }
 
     private void asegurarEncabezados(Sheet hoja) {
         Row encabezado = hoja.getRow(0);
         if (encabezado == null) {
             crearEncabezados(hoja);
-            return;
         }
-
-        encabezado.createCell(0).setCellValue("ID");
-        encabezado.createCell(1).setCellValue("Nombre");
-        encabezado.createCell(2).setCellValue("NSS");
-        encabezado.createCell(3).setCellValue("Edad");
-        encabezado.createCell(4).setCellValue("Licencia");
-        encabezado.createCell(5).setCellValue("Antiguedad");
-        encabezado.createCell(6).setCellValue("Salario");
-        encabezado.createCell(7).setCellValue("Foto");
     }
 
     private void escribirOperadorEnHoja(XSSFWorkbook libro, Sheet hoja, Operador operador, FileOutputStream salida) throws IOException {
         int siguienteFila = obtenerSiguienteFila(hoja);
         Row fila = hoja.createRow(siguienteFila);
+        
         fila.createCell(0).setCellValue(operador.getId());
         fila.createCell(1).setCellValue(operador.getNombre());
-        fila.createCell(2).setCellValue(operador.getNss() != null ? operador.getNss() : "");
-        fila.createCell(3).setCellValue(operador.getEdad());
-        fila.createCell(4).setCellValue(operador.getTipoLicencia());
-        fila.createCell(5).setCellValue(operador.getAntiguedad());
-        fila.createCell(6).setCellValue(operador.getSalario());
-        fila.createCell(7).setCellValue(operador.getRutaFoto() != null ? operador.getRutaFoto() : "");
+        fila.createCell(2).setCellValue(operador.getApellidoP());
+        fila.createCell(3).setCellValue(operador.getApellidoM());
+        fila.createCell(4).setCellValue(operador.getEdad());
+        fila.createCell(5).setCellValue(operador.getSexo());
+        fila.createCell(6).setCellValue(operador.getTelefono());
+        fila.createCell(7).setCellValue(operador.getCorreo());
+        fila.createCell(8).setCellValue(operador.getDireccion());
+        fila.createCell(9).setCellValue(operador.getCurp());
+        fila.createCell(10).setCellValue(operador.getRfc());
+        fila.createCell(11).setCellValue(operador.getNss());
+        fila.createCell(12).setCellValue(operador.getNacionalidad());
+        fila.createCell(13).setCellValue(operador.getSalario());
+        fila.createCell(14).setCellValue(operador.getLicencia());
+        fila.createCell(15).setCellValue(operador.getAntiguedad());
+        fila.createCell(16).setCellValue(operador.getTurno());
+        fila.createCell(17).setCellValue(operador.getContrato());
+        fila.createCell(18).setCellValue(operador.getEstado());
+        fila.createCell(19).setCellValue(operador.getUsuario());
+        fila.createCell(20).setCellValue(operador.getPassword());
+        fila.createCell(21).setCellValue(operador.getRol());
+        fila.createCell(22).setCellValue(operador.getRutaFoto() != null ? operador.getRutaFoto() : "");
 
-        for (int i = 0; i <= 7; i++) {
+        for (int i = 0; i <= 22; i++) {
             hoja.autoSizeColumn(i);
         }
 
@@ -342,37 +340,39 @@ public class OperadorService {
         }
 
         try {
-            String valorId = formatter.formatCellValue(fila.getCell(0)).trim();
-            if (valorId.isEmpty()) {
+            String id = formatter.formatCellValue(fila.getCell(0)).trim();
+            if (id.isEmpty()) {
                 return null;
             }
 
-            int id = Integer.parseInt(valorId);
-            String nombre = formatter.formatCellValue(fila.getCell(1)).trim();
-            String nss = obtenerValorColumna(fila, formatter, 2);
-            int edad;
-            String licencia;
-            int antiguedad;
-            double salario;
-            String rutaFoto;
+            String nombre = obtenerValorColumna(fila, formatter, 1);
+            String apellidoP = obtenerValorColumna(fila, formatter, 2);
+            String apellidoM = obtenerValorColumna(fila, formatter, 3);
+            int edad = Integer.parseInt(obtenerValorColumna(fila, formatter, 4));
+            String sexo = obtenerValorColumna(fila, formatter, 5);
+            String telefono = obtenerValorColumna(fila, formatter, 6);
+            String correo = obtenerValorColumna(fila, formatter, 7);
+            String direccion = obtenerValorColumna(fila, formatter, 8);
+            String curp = obtenerValorColumna(fila, formatter, 9);
+            String rfc = obtenerValorColumna(fila, formatter, 10);
+            String nss = obtenerValorColumna(fila, formatter, 11);
+            String nacionalidad = obtenerValorColumna(fila, formatter, 12);
+            double salario = Double.parseDouble(obtenerValorColumna(fila, formatter, 13));
+            String licencia = obtenerValorColumna(fila, formatter, 14);
+            int antiguedad = Integer.parseInt(obtenerValorColumna(fila, formatter, 15));
+            String turno = obtenerValorColumna(fila, formatter, 16);
+            String contrato = obtenerValorColumna(fila, formatter, 17);
+            String estado = obtenerValorColumna(fila, formatter, 18);
+            String usuario = obtenerValorColumna(fila, formatter, 19);
+            String password = obtenerValorColumna(fila, formatter, 20);
+            String rol = obtenerValorColumna(fila, formatter, 21);
+            String rutaFoto = obtenerValorColumna(fila, formatter, 22);
 
-            if (fila.getLastCellNum() >= 8) {
-                edad = Integer.parseInt(obtenerValorColumna(fila, formatter, 3));
-                licencia = obtenerValorColumna(fila, formatter, 4);
-                antiguedad = Integer.parseInt(obtenerValorColumna(fila, formatter, 5));
-                salario = Double.parseDouble(obtenerValorColumna(fila, formatter, 6));
-                rutaFoto = obtenerValorColumna(fila, formatter, 7);
-            } else {
-                edad = Integer.parseInt(obtenerValorColumna(fila, formatter, 2));
-                licencia = obtenerValorColumna(fila, formatter, 3);
-                antiguedad = Integer.parseInt(obtenerValorColumna(fila, formatter, 4));
-                salario = Double.parseDouble(obtenerValorColumna(fila, formatter, 5));
-                rutaFoto = obtenerValorColumna(fila, formatter, 6);
-                nss = "";
-            }
-
-            return new Operador(id, nombre, nss, edad, licencia, antiguedad, salario, rutaFoto);
-        } catch (NumberFormatException ex) {
+            return new Operador(id, nombre, apellidoP, apellidoM, edad, sexo, telefono, correo,
+                    direccion, curp, rfc, nss, nacionalidad, salario, licencia, antiguedad,
+                    turno, contrato, estado, usuario, password, rol, 
+                    (rutaFoto != null && !rutaFoto.isEmpty() ? rutaFoto : null));
+        } catch (Exception ex) {
             return null;
         }
     }
@@ -398,14 +398,30 @@ public class OperadorService {
                 Row fila = hoja.createRow(filaIndex++);
                 fila.createCell(0).setCellValue(operador.getId());
                 fila.createCell(1).setCellValue(operador.getNombre());
-                fila.createCell(2).setCellValue(operador.getEdad());
-                fila.createCell(3).setCellValue(operador.getTipoLicencia());
-                fila.createCell(4).setCellValue(operador.getAntiguedad());
-                fila.createCell(5).setCellValue(operador.getSalario());
-                fila.createCell(6).setCellValue(operador.getRutaFoto() != null ? operador.getRutaFoto() : "");
+                fila.createCell(2).setCellValue(operador.getApellidoP());
+                fila.createCell(3).setCellValue(operador.getApellidoM());
+                fila.createCell(4).setCellValue(operador.getEdad());
+                fila.createCell(5).setCellValue(operador.getSexo());
+                fila.createCell(6).setCellValue(operador.getTelefono());
+                fila.createCell(7).setCellValue(operador.getCorreo());
+                fila.createCell(8).setCellValue(operador.getDireccion());
+                fila.createCell(9).setCellValue(operador.getCurp());
+                fila.createCell(10).setCellValue(operador.getRfc());
+                fila.createCell(11).setCellValue(operador.getNss());
+                fila.createCell(12).setCellValue(operador.getNacionalidad());
+                fila.createCell(13).setCellValue(operador.getSalario());
+                fila.createCell(14).setCellValue(operador.getLicencia());
+                fila.createCell(15).setCellValue(operador.getAntiguedad());
+                fila.createCell(16).setCellValue(operador.getTurno());
+                fila.createCell(17).setCellValue(operador.getContrato());
+                fila.createCell(18).setCellValue(operador.getEstado());
+                fila.createCell(19).setCellValue(operador.getUsuario());
+                fila.createCell(20).setCellValue(operador.getPassword());
+                fila.createCell(21).setCellValue(operador.getRol());
+                fila.createCell(22).setCellValue(operador.getRutaFoto() != null ? operador.getRutaFoto() : "");
             }
 
-            for (int i = 0; i <= 6; i++) {
+            for (int i = 0; i <= 22; i++) {
                 hoja.autoSizeColumn(i);
             }
 

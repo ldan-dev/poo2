@@ -19,7 +19,7 @@ public class SistemaTransporteUI extends JFrame {
  
     public SistemaTransporteUI() {
         setTitle("Sistema de Transporte");
-        setSize(1840, 1550);
+        setSize(2300, 1800);
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());

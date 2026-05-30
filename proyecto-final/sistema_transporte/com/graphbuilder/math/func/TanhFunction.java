@@ -1,0 +1,25 @@
+/*
+ * Decompiled with CFR 0.152.
+ */
+package com.graphbuilder.math.func;
+
+import com.graphbuilder.math.func.Function;
+
+public class TanhFunction
+implements Function {
+    @Override
+    public double of(double[] d, int numParam) {
+        double e = Math.pow(Math.E, 2.0 * d[0]);
+        return (e - 1.0) / (e + 1.0);
+    }
+
+    @Override
+    public boolean acceptNumParam(int numParam) {
+        return numParam == 1;
+    }
+
+    public String toString() {
+        return "tanh(x)";
+    }
+}
+

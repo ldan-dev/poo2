@@ -1,0 +1,32 @@
+/*
+ * Decompiled with CFR 0.152.
+ */
+package com.graphbuilder.math.func;
+
+import com.graphbuilder.math.func.Function;
+
+public class MaxFunction
+implements Function {
+    @Override
+    public double of(double[] d, int numParam) {
+        if (numParam == 0) {
+            return Double.MAX_VALUE;
+        }
+        double max = -1.7976931348623157E308;
+        for (int i = 0; i < numParam; ++i) {
+            if (!(d[i] > max)) continue;
+            max = d[i];
+        }
+        return max;
+    }
+
+    @Override
+    public boolean acceptNumParam(int numParam) {
+        return numParam >= 0;
+    }
+
+    public String toString() {
+        return "max(x1, x2, ..., xn)";
+    }
+}
+

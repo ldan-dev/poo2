@@ -21,6 +21,7 @@ public class Consulta extends ExpedienteClinico {
 
     public Consulta() {}
 
+    // constructor copia
     public Consulta(Consulta otraConsulta) {
         super(otraConsulta.getId(), otraConsulta.getFolio_paciente(), otraConsulta.getFolio_medico(), otraConsulta.getFecha());
     }

@@ -23,6 +23,7 @@ public class Paciente {
         this.direccion = direccion;
     }
 
+    // constructor copia
     public Paciente(Paciente otroPaciente) {
         this(otroPaciente.getFolio(), otroPaciente.getNombre(), otroPaciente.getEdad(), otroPaciente.getSexo(), otroPaciente.getTipoSanguineo(), otroPaciente.getTelefono(), otroPaciente.getDireccion());
     }

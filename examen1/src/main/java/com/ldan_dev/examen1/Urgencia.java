@@ -24,6 +24,7 @@ public class Urgencia extends ExpedienteClinico {
         this.tipo_urgencia = tipo_urgencia;
     }
 
+    // constructor copia
     public Urgencia(Urgencia otraUrgencia) {
         super(otraUrgencia.getId(), otraUrgencia.getFolio_paciente(), otraUrgencia.getFolio_medico(), otraUrgencia.getFecha());
         this.tipo_urgencia = otraUrgencia.getTipo_urgencia();

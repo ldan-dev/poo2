@@ -1,102 +1,138 @@
 package com.ldan_dev.clase23_03;
 
 public class Operador {
-    private int id;
+    // ================================
+    // ATRIBUTOS (Variables Miembro)
+    // ================================
+    private String id;
     private String nombre;
-    private String nss;
+    private String apellidoP;
+    private String apellidoM;
     private int edad;
-    private String tipoLicencia;
-    private int antiguedad;
+    private String sexo;
+    private String telefono;
+    private String correo;
+    private String direccion;
+    private String curp;
+    private String rfc;
+    private String nss;
+    private String nacionalidad;
     private double salario;
+    private String licencia;
+    private int antiguedad;
+    private String turno;
+    private String contrato;
+    private String estado;
+    private String usuario;
+    private String password;
+    private String rol;
     private String rutaFoto;
 
-    public Operador() {
-    }
-
-    public Operador(int id, String nombre, int edad, String tipoLicencia, int antiguedad, double salario) {
-        this(id, nombre, "", edad, tipoLicencia, antiguedad, salario);
-    }
-
-    public Operador(int id, String nombre, String nss, int edad, String tipoLicencia, int antiguedad, double salario) {
+    // ================================
+    // CONSTRUCTOR
+    // ================================
+    public Operador(String id, String nombre, String apellidoP, String apellidoM,
+                   int edad, String sexo, String telefono, String correo,
+                   String direccion, String curp, String rfc, String nss,
+                   String nacionalidad, double salario, String licencia,
+                   int antiguedad, String turno, String contrato, String estado,
+                   String usuario, String password, String rol, String rutaFoto) {
         this.id = id;
         this.nombre = nombre;
-        this.nss = nss;
+        this.apellidoP = apellidoP;
+        this.apellidoM = apellidoM;
         this.edad = edad;
-        this.tipoLicencia = tipoLicencia;
-        this.antiguedad = antiguedad;
+        this.sexo = sexo;
+        this.telefono = telefono;
+        this.correo = correo;
+        this.direccion = direccion;
+        this.curp = curp;
+        this.rfc = rfc;
+        this.nss = nss;
+        this.nacionalidad = nacionalidad;
         this.salario = salario;
-    }
-
-    public Operador(int id, String nombre, int edad, String tipoLicencia, int antiguedad, double salario, String rutaFoto) {
-        this(id, nombre, "", edad, tipoLicencia, antiguedad, salario, rutaFoto);
-    }
-
-    public Operador(int id, String nombre, String nss, int edad, String tipoLicencia, int antiguedad, double salario, String rutaFoto) {
-        this(id, nombre, nss, edad, tipoLicencia, antiguedad, salario);
+        this.licencia = licencia;
+        this.antiguedad = antiguedad;
+        this.turno = turno;
+        this.contrato = contrato;
+        this.estado = estado;
+        this.usuario = usuario;
+        this.password = password;
+        this.rol = rol;
         this.rutaFoto = rutaFoto;
     }
 
-    public int getId() {
-        return id;
+    // ================================
+    // GETTERS (Funciones Miembro)
+    // ================================
+    public String getId() { return id; }
+    public String getNombre() { return nombre; }
+    public String getApellidoP() { return apellidoP; }
+    public String getApellidoM() { return apellidoM; }
+    public int getEdad() { return edad; }
+    public String getSexo() { return sexo; }
+    public String getTelefono() { return telefono; }
+    public String getCorreo() { return correo; }
+    public String getDireccion() { return direccion; }
+    public String getCurp() { return curp; }
+    public String getRfc() { return rfc; }
+    public String getNss() { return nss; }
+    public String getNacionalidad() { return nacionalidad; }
+    public double getSalario() { return salario; }
+    public String getLicencia() { return licencia; }
+    public int getAntiguedad() { return antiguedad; }
+    public String getTurno() { return turno; }
+    public String getContrato() { return contrato; }
+    public String getEstado() { return estado; }
+    public String getUsuario() { return usuario; }
+    public String getPassword() { return password; }
+    public String getRol() { return rol; }
+    public String getRutaFoto() { return rutaFoto; }
+
+    // ================================
+    // SETTERS
+    // ================================
+    public void setId(String id) { this.id = id; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+    public void setApellidoP(String apellidoP) { this.apellidoP = apellidoP; }
+    public void setApellidoM(String apellidoM) { this.apellidoM = apellidoM; }
+    public void setEdad(int edad) { this.edad = edad; }
+    public void setSexo(String sexo) { this.sexo = sexo; }
+    public void setTelefono(String telefono) { this.telefono = telefono; }
+    public void setCorreo(String correo) { this.correo = correo; }
+    public void setDireccion(String direccion) { this.direccion = direccion; }
+    public void setCurp(String curp) { this.curp = curp; }
+    public void setRfc(String rfc) { this.rfc = rfc; }
+    public void setNss(String nss) { this.nss = nss; }
+    public void setNacionalidad(String nacionalidad) { this.nacionalidad = nacionalidad; }
+    public void setSalario(double salario) { this.salario = salario; }
+    public void setLicencia(String licencia) { this.licencia = licencia; }
+    public void setAntiguedad(int antiguedad) { this.antiguedad = antiguedad; }
+    public void setTurno(String turno) { this.turno = turno; }
+    public void setContrato(String contrato) { this.contrato = contrato; }
+    public void setEstado(String estado) { this.estado = estado; }
+    public void setUsuario(String usuario) { this.usuario = usuario; }
+    public void setPassword(String password) { this.password = password; }
+    public void setRol(String rol) { this.rol = rol; }
+    public void setFoto(ImageIcon foto) { this.foto = foto; }
+
+    // ================================
+    // METODOS DE COMPORTAMIENTO
+    // ================================
+    public String nombreCompleto() {
+        return nombre + " " + apellidoP + " " + apellidoM;
     }
 
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public String getNss() {
-        return nss;
-    }
-
-    public void setNss(String nss) {
-        this.nss = nss;
-    }
-
-    public int getEdad() {
-        return edad;
-    }
-
-    public void setEdad(int edad) {
-        this.edad = edad;
-    }
-
-    public String getTipoLicencia() {
-        return tipoLicencia;
-    }
-
-    public void setTipoLicencia(String tipoLicencia) {
-        this.tipoLicencia = tipoLicencia;
-    }
-
-    public int getAntiguedad() {
-        return antiguedad;
-    }
-
-    public void setAntiguedad(int antiguedad) {
-        this.antiguedad = antiguedad;
-    }
-
-    public double getSalario() {
-        return salario;
-    }
-
-    public void setSalario(double salario) {
-        this.salario = salario;
-    }
-
-    public String getRutaFoto() {
-        return rutaFoto;
-    }
-
-    public void setRutaFoto(String rutaFoto) {
-        this.rutaFoto = rutaFoto;
+    @Override
+    public String toString() {
+        return "Operador{" +
+                "id='" + id + '\'' +
+                ", nombre='" + nombre + '\'' +
+                ", apellidoP='" + apellidoP + '\'' +
+                ", apellidoM='" + apellidoM + '\'' +
+                ", edad=" + edad +
+                ", licencia='" + licencia + '\'' +
+                ", salario=" + salario +
+                '}';
     }
 }

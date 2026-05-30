@@ -19,6 +19,7 @@ public class PacienteService {
     private static final String HOJA_PACIENTES = Constantes.HOJA_PACIENTE;
 
     public void guardarPaciente(Paciente paciente) throws IOException {
+        
         File archivo = new File(ARCHIVO_PACIENTES);
 
         if (archivo.exists()) {
