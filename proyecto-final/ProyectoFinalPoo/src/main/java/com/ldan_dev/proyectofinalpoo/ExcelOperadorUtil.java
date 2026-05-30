@@ -84,9 +84,9 @@ public class ExcelOperadorUtil {
                 encabezado.createCell(5).setCellValue("Telefono");
                 encabezado.createCell(6).setCellValue("Licencia");
                 encabezado.createCell(7).setCellValue("Salario");
-                encabezado.createCell(8).setCellValue("Rol");
-                encabezado.createCell(9).setCellValue("Usuario");
-                encabezado.createCell(10).setCellValue("Login");
+                encabezado.createCell(8).setCellValue("Usuario");  // col I
+                encabezado.createCell(9).setCellValue("Password"); // col J
+                encabezado.createCell(10).setCellValue("Rol");     // col K
             }
             int filaNum = hoja.getLastRowNum() + 1;
             Row fila = hoja.createRow(filaNum);
@@ -98,9 +98,9 @@ public class ExcelOperadorUtil {
             fila.createCell(5).setCellValue(operador.getTelefono());
             fila.createCell(6).setCellValue(operador.getLicencia());
             fila.createCell(7).setCellValue(operador.getSalario());
-            fila.createCell(8).setCellValue(operador.getRol());
-            fila.createCell(9).setCellValue(operador.getUsuario());
-            fila.createCell(10).setCellValue(operador.getLogin());
+            fila.createCell(8).setCellValue(operador.getUsuario()); // col I
+            fila.createCell(9).setCellValue(operador.getLogin());   // col J
+            fila.createCell(10).setCellValue(operador.getRol());    // col K
             for (int i = 0; i < 11; ++i) {
                 hoja.autoSizeColumn(i);
             }
@@ -144,9 +144,9 @@ public class ExcelOperadorUtil {
                 op.setTelefono(formatter.formatCellValue(fila.getCell(5)));
                 op.setLicencia(formatter.formatCellValue(fila.getCell(6)));
                 try { op.setSalario(Double.parseDouble(formatter.formatCellValue(fila.getCell(7)))); } catch (Exception e){}
-                op.setRol(formatter.formatCellValue(fila.getCell(8)));
-                op.setUsuario(formatter.formatCellValue(fila.getCell(9)));
-                op.setLogin(formatter.formatCellValue(fila.getCell(10)));
+                op.setRol(formatter.formatCellValue(fila.getCell(10)));    // col K
+                op.setUsuario(formatter.formatCellValue(fila.getCell(8)));  // col I
+                op.setLogin(formatter.formatCellValue(fila.getCell(9)));    // col J
                 lista.add(op);
             }
             workbook.close();
@@ -179,8 +179,8 @@ public class ExcelOperadorUtil {
             for (int i = 1; i <= filas; ++i) {
                 Row fila = hoja.getRow(i);
                 if (fila == null) continue;
-                String usuarioExcel = formatter.formatCellValue(fila.getCell(9));
-                String loginExcel = formatter.formatCellValue(fila.getCell(10));
+                String usuarioExcel = formatter.formatCellValue(fila.getCell(8));  // col I = Usuario
+                String loginExcel   = formatter.formatCellValue(fila.getCell(9));  // col J = Password
                 if (!usuarioExcel.equals(usuario) || !loginExcel.equals(login)) continue;
                 workbook.close();
                 fis.close();
@@ -193,6 +193,37 @@ public class ExcelOperadorUtil {
             e.printStackTrace();
         }
         return false;
+    }
+
+    public static String obtenerRol(String usuario, String login) {
+        if (usuario.equals("admin") && login.equals("12345")) {
+            return "ADMIN";
+        }
+        try {
+            File archivo = new File(ARCHIVO);
+            if (!archivo.exists()) return "OPERADOR";
+            FileInputStream fis = new FileInputStream(archivo);
+            XSSFWorkbook workbook = new XSSFWorkbook(fis);
+            Sheet hoja = workbook.getSheet("Operadores");
+            if (hoja == null) { workbook.close(); fis.close(); return "OPERADOR"; }
+            int filas = hoja.getLastRowNum();
+            DataFormatter formatter = new DataFormatter();
+            for (int i = 1; i <= filas; i++) {
+                Row fila = hoja.getRow(i);
+                if (fila == null) continue;
+                String usuarioExcel = formatter.formatCellValue(fila.getCell(8));  // col I = Usuario
+                String loginExcel   = formatter.formatCellValue(fila.getCell(9));  // col J = Password
+                if (usuarioExcel.equals(usuario) && loginExcel.equals(login)) {
+                    String rol = formatter.formatCellValue(fila.getCell(10));       // col K = Rol
+                    workbook.close(); fis.close();
+                    return rol.isEmpty() ? "OPERADOR" : rol;
+                }
+            }
+            workbook.close(); fis.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return "OPERADOR";
     }
 }
 

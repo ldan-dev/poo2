@@ -59,19 +59,25 @@ extends JFrame {
         String usuario = this.txtUsuario.getText().trim();
         String login = new String(this.txtPassword.getPassword());
         boolean acceso = false;
+        String rol = "OPERADOR";
         try {
             acceso = ExcelOperadorUtil.validarLogin(usuario, login);
+            if (acceso) {
+                rol = ExcelOperadorUtil.obtenerRol(usuario, login);
+            }
         }
         catch (Exception e) {
             System.out.println("Validando por credenciales de contingencia...");
         }
-        if (!acceso && usuario.equals("admin") && login.equals("1234")) {
+        // Credencial de contingencia admin — password debe coincidir con ExcelOperadorUtil
+        if (!acceso && usuario.equals("admin") && login.equals("12345")) {
             acceso = true;
+            rol = "ADMIN";
         }
         if (acceso) {
-            JOptionPane.showMessageDialog(this, "Bienvenido al sistema");
+            JOptionPane.showMessageDialog(this, "Bienvenido al sistema  [Rol: " + rol + "]");
             try {
-                SistemaTransporteUI3 menu = new SistemaTransporteUI3();
+                SistemaTransporteUI3 menu = new SistemaTransporteUI3(rol);
                 menu.setVisible(true);
                 this.dispose();
             }

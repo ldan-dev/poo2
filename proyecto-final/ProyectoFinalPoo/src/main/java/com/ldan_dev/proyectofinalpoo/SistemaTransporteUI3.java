@@ -44,14 +44,16 @@ import javax.swing.table.DefaultTableModel;
 public class SistemaTransporteUI3
 extends JFrame {
     private JPanel panelContenido;
+    private String rolUsuario;
     private static int contadorViajes = 1;
     private static int contadorCombustible = 1;
     private static int contadorMantenimiento = 1;
     private static int contadorOperadores = 1;
 
-    public SistemaTransporteUI3() {
+    public SistemaTransporteUI3(String rolUsuario) {
         String[] opciones;
-        this.setTitle("Sistema de Transporte");
+        this.rolUsuario = (rolUsuario != null) ? rolUsuario : "OPERADOR";
+        this.setTitle("Sistema de Transporte  [" + this.rolUsuario + "]");
         this.setSize(1400, 850);
         this.setDefaultCloseOperation(3);
         this.setLocationRelativeTo(null);
@@ -60,6 +62,8 @@ extends JFrame {
         menu.setBackground(new Color(35, 35, 35));
         menu.setPreferredSize(new Dimension(220, 0));
         for (String op : opciones = new String[]{"Veh\u00edculos", "Operadores", "Viajes", "Combustible", "Mantenimiento", "Reportes", "Salir"}) {
+            // Nivel 1: Filtrado en Menú — Operadores bloqueado para OPERADOR
+            if (op.equals("Operadores") && !this.esAdmin()) continue;
             menu.add(this.crearBotonMenu(op));
         }
         this.panelContenido = new JPanel(new BorderLayout());
@@ -69,6 +73,12 @@ extends JFrame {
         this.panelContenido.add(bienvenida);
         this.add((Component)menu, "West");
         this.add((Component)this.panelContenido, "Center");
+    }
+
+    /** Nivel 2: Evaluación del rol en el renderizador de vistas */
+    private boolean esAdmin() {
+        return "ADMIN".equalsIgnoreCase(this.rolUsuario)
+            || "Administrador".equalsIgnoreCase(this.rolUsuario);
     }
 
     private JTextField crearCampo() {
@@ -172,7 +182,9 @@ extends JFrame {
     private void mostrarVehiculos() {
         JPanel panelPrincipal = new JPanel(new BorderLayout());
         JTabbedPane tabs = new JTabbedPane();
-        tabs.addTab("Registro Veh\u00edculos", this.crearPanelRegistroVehiculo());
+        if (this.esAdmin()) {
+            tabs.addTab("Registro Veh\u00edculos", this.crearPanelRegistroVehiculo());
+        }
         tabs.addTab("Consulta Veh\u00edculo", this.crearPanelConsultaVehiculo());
         panelPrincipal.add((Component)tabs, "Center");
         this.panelContenido.add(panelPrincipal);
@@ -482,6 +494,14 @@ extends JFrame {
     }
 
     private void mostrarOperadores() {
+        // Nivel 2: bloqueo en renderizador — OPERADOR nunca instancia este panel
+        if (!this.esAdmin()) {
+            JLabel lblDenegado = new JLabel("\u26d4 Acceso denegado: m\u00f3dulo exclusivo para Administradores", 0);
+            lblDenegado.setFont(new Font("Segoe UI", Font.BOLD, 18));
+            lblDenegado.setForeground(new Color(180, 30, 30));
+            this.panelContenido.add(lblDenegado);
+            return;
+        }
         JPanel panelPrincipal = new JPanel(new BorderLayout());
         JTabbedPane tabs = new JTabbedPane();
         tabs.addTab("Registro Operadores", this.crearPanelRegistroOperador());
@@ -751,7 +771,9 @@ extends JFrame {
     private void mostrarViajes() {
         JPanel panelPrincipal = new JPanel(new BorderLayout());
         JTabbedPane tabs = new JTabbedPane();
-        tabs.addTab("Registro Viaje", this.crearPanelRegistroViaje());
+        if (this.esAdmin()) {
+            tabs.addTab("Registro Viaje", this.crearPanelRegistroViaje());
+        }
         tabs.addTab("Consulta Viaje", this.crearPanelConsultaViaje());
         panelPrincipal.add((Component)tabs, "Center");
         this.panelContenido.add(panelPrincipal);
@@ -907,7 +929,9 @@ extends JFrame {
     private void mostrarCombustible() {
         JPanel panelPrincipal = new JPanel(new BorderLayout());
         JTabbedPane tabs = new JTabbedPane();
-        tabs.addTab("Registro Combustible", this.crearPanelRegistroCombustible());
+        if (this.esAdmin()) {
+            tabs.addTab("Registro Combustible", this.crearPanelRegistroCombustible());
+        }
         tabs.addTab("Consulta Combustible", this.crearPanelConsultaCombustible());
         panelPrincipal.add((Component)tabs, "Center");
         this.panelContenido.add(panelPrincipal);
@@ -1042,7 +1066,7 @@ extends JFrame {
                     txtPlacas.getText(), txtMarca.getText(), txtModelo.getText(), txtOperador.getText(),
                     (String)cmbTipo.getSelectedItem(), litros, costoLitro, total, kmInicial, kmFinal,
                     kmRecorridos, rendimiento, txtGasolinera.getText(), (String)cmbPago.getSelectedItem(),
-                    txtObservaciones.getText()
+                    txtObs.getText()
                 );
                 ExcelCombustibleUtil.guardarCombustible(combustible);
                 
@@ -1093,9 +1117,11 @@ extends JFrame {
     private void mostrarMantenimiento() {
         JPanel panelPrincipal = new JPanel(new BorderLayout());
         JTabbedPane tabs = new JTabbedPane();
-        tabs.addTab("Registro Mantenimiento", this.crearPanelRegistroMantenimiento());
+        if (this.esAdmin()) {
+            tabs.addTab("Registro Mantenimiento", this.crearPanelRegistroMantenimiento());
+            tabs.addTab("Programaci\u00f3n Mantenimiento", this.crearPanelProgramacionMantenimiento());
+        }
         tabs.addTab("Consulta Mantenimiento", this.crearPanelConsultaMantenimiento());
-        tabs.addTab("Programaci\u00f3n Mantenimiento", this.crearPanelProgramacionMantenimiento());
         panelPrincipal.add((Component)tabs, "Center");
         this.panelContenido.add(panelPrincipal);
     }
@@ -1266,14 +1292,19 @@ extends JFrame {
     private void mostrarReportes() {
         JPanel panelPrincipal = new JPanel(new BorderLayout());
         JTabbedPane tabs = new JTabbedPane();
-        tabs.addTab("Dashboard", this.crearPanelDashboard());
-        tabs.addTab("Veh\u00edculos", this.crearPanelReporteVehiculos());
-        tabs.addTab("Operadores", this.crearPanelReporteOperadores());
+        if (this.esAdmin()) {
+            tabs.addTab("Dashboard", this.crearPanelDashboard());
+            tabs.addTab("Veh\u00edculos", this.crearPanelReporteVehiculos());
+            tabs.addTab("Operadores", this.crearPanelReporteOperadores());
+        }
+        // Viajes: acceso general (OPERADOR solo ve este reporte)
         tabs.addTab("Viajes", this.crearPanelReporteViajes());
-        tabs.addTab("Combustible", this.crearPanelReporteCombustible());
-        tabs.addTab("Mantenimiento", this.crearPanelReporteMantenimiento());
-        tabs.addTab("Financieros", this.crearPanelReporteFinanciero());
-        tabs.addTab("Estad\u00edsticas", this.crearPanelEstadisticas());
+        if (this.esAdmin()) {
+            tabs.addTab("Combustible", this.crearPanelReporteCombustible());
+            tabs.addTab("Mantenimiento", this.crearPanelReporteMantenimiento());
+            tabs.addTab("Financieros", this.crearPanelReporteFinanciero());
+            tabs.addTab("Estad\u00edsticas", this.crearPanelEstadisticas());
+        }
         panelPrincipal.add((Component)tabs, "Center");
         this.panelContenido.add(panelPrincipal);
     }
@@ -1374,7 +1405,7 @@ extends JFrame {
     }
 
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new SistemaTransporteUI3().setVisible(true));
+        SwingUtilities.invokeLater(() -> new SistemaTransporteUI3("ADMIN").setVisible(true));
     }
 }
 

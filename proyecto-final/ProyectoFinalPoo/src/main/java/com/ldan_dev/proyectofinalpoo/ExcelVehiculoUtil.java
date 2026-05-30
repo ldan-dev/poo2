@@ -1,6 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package com.ldan_dev.proyectofinalpoo;
 
 import com.ldan_dev.proyectofinalpoo.Vehiculo;
