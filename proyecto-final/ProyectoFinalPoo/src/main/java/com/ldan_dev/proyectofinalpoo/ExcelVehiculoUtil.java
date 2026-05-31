@@ -6,7 +6,10 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ExcelVehiculoUtil {
     private static final String ARCHIVO = "SistemaTransporte.xlsx";
@@ -61,6 +64,46 @@ public class ExcelVehiculoUtil {
         for (int i = 0; i < columnas.length; ++i) {
             encabezado.createCell(i).setCellValue(columnas[i]);
         }
+    }
+
+    public static List<Vehiculo> obtenerVehiculos() {
+        List<Vehiculo> lista = new ArrayList<>();
+        try {
+            File archivo = new File(ARCHIVO);
+            if (!archivo.exists()) return lista;
+            FileInputStream fis = new FileInputStream(archivo);
+            XSSFWorkbook libro = new XSSFWorkbook(fis);
+            Sheet hoja = libro.getSheet("Vehiculos");
+            if (hoja != null) {
+                for (int i = 1; i <= hoja.getLastRowNum(); i++) {
+                    Row fila = hoja.getRow(i);
+                    if (fila != null) {
+                        DataFormatter formatter = new DataFormatter();
+                        String id = formatter.formatCellValue(fila.getCell(0));
+                        String placas = formatter.formatCellValue(fila.getCell(1));
+                        String marca = formatter.formatCellValue(fila.getCell(2));
+                        String modelo = formatter.formatCellValue(fila.getCell(3));
+                        String version = formatter.formatCellValue(fila.getCell(4));
+                        String color = formatter.formatCellValue(fila.getCell(5));
+                        String kilometraje = formatter.formatCellValue(fila.getCell(6));
+                        String rendimiento = formatter.formatCellValue(fila.getCell(7));
+                        String seguro = formatter.formatCellValue(fila.getCell(8));
+                        String vencimiento = formatter.formatCellValue(fila.getCell(9));
+                        String mantenimiento = formatter.formatCellValue(fila.getCell(10));
+                        String estado = formatter.formatCellValue(fila.getCell(11));
+                        String rutaFoto = formatter.formatCellValue(fila.getCell(12));
+                        
+                        Vehiculo v = new Vehiculo(id, placas, marca, modelo, version, color, kilometraje, rendimiento, seguro, vencimiento, mantenimiento, estado, rutaFoto);
+                        lista.add(v);
+                    }
+                }
+            }
+            fis.close();
+            libro.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return lista;
     }
 }
 

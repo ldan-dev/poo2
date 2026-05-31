@@ -1,9 +1,4 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package com.ldan_dev.proyectofinalpoo;
-
-
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -180,14 +175,16 @@ extends JFrame {
     }
 
     private void mostrarVehiculos() {
-        JPanel panelPrincipal = new JPanel(new BorderLayout());
-        JTabbedPane tabs = new JTabbedPane();
         if (this.esAdmin()) {
+            JPanel panelPrincipal = new JPanel(new BorderLayout());
+            JTabbedPane tabs = new JTabbedPane();
             tabs.addTab("Registro Veh\u00edculos", this.crearPanelRegistroVehiculo());
+            tabs.addTab("Consulta Veh\u00edculo", this.crearPanelConsultaVehiculo());
+            panelPrincipal.add((Component)tabs, "Center");
+            this.panelContenido.add(panelPrincipal);
+        } else {
+            this.panelContenido.add(this.crearPanelConsultaVehiculo(), BorderLayout.CENTER);
         }
-        tabs.addTab("Consulta Veh\u00edculo", this.crearPanelConsultaVehiculo());
-        panelPrincipal.add((Component)tabs, "Center");
-        this.panelContenido.add(panelPrincipal);
     }
 
     private JPanel crearPanelRegistroVehiculo() {
@@ -308,7 +305,7 @@ extends JFrame {
         gbc.gridwidth = 2;
         form.add((Component)lblFoto, gbc);
         gbc.gridwidth = 1;
-        DefaultTableModel modelo = new DefaultTableModel(new String[]{"ID", "Placas", "Marca", "Modelo", "Versi\u00f3n", "Estado"}, 0);
+        DefaultTableModel modelo = new DefaultTableModel(new String[]{"ID", "Placas", "Marca", "Modelo", "Versi\u00f3n", "Estado"}, 0) { @Override public boolean isCellEditable(int row, int column) { return false; } };
         JTable tabla = new JTable(modelo);
         JScrollPane scroll = new JScrollPane(tabla);
         JPanel botones = new JPanel();
@@ -442,34 +439,59 @@ extends JFrame {
         JPanel centro = new JPanel(new BorderLayout(10, 10));
         centro.add((Component)panelFoto, "West");
         centro.add((Component)panelInfo, "Center");
-        DefaultTableModel modelo = new DefaultTableModel(new String[]{"ID", "Placas", "Marca", "Modelo", "Estado", "Operador"}, 0);
+        DefaultTableModel modelo = new DefaultTableModel(new String[]{"ID", "Placas", "Marca", "Modelo", "Estado", "Operador"}, 0) { @Override public boolean isCellEditable(int row, int column) { return false; } };
         JTable tabla = new JTable(modelo);
         JScrollPane scrollTabla = new JScrollPane(tabla);
         btnBuscar.addActionListener(e -> {
             modelo.setRowCount(0);
-            txtId.setText("VH-001");
-            txtPlacas.setText("GTO-123-A");
-            txtNumeroEconomico.setText("ECO-10");
-            txtMarca.setText("Toyota");
-            txtModelo.setText("Hilux");
-            txtAnio.setText("2024");
-            txtColor.setText("Blanco");
-            txtCombustible.setText("Diesel");
-            txtRendimiento.setText("15 km/l");
-            txtKilometraje.setText("24500");
-            txtEstado.setText("Activo");
-            txtOperador.setText("Juan P\u00e9rez");
-            txtRuta.setText("Ruta Salamanca");
-            txtSeguro.setText("AXA");
-            txtVencimiento.setText("12/12/2026");
-            txtMantenimiento.setText("05/05/2026");
-            txtRutaFoto.setText("C:/imagenes/vehiculo.jpg");
-            txtTipoVehiculo.setText("Pickup");
-            txtNumeroSerie.setText("1HGCM82633A123456");
-            txtFechaAlta.setText("10/01/2026");
-            txtVerificacion.setText("Vigente");
-            modelo.addRow(new Object[]{"VH-001", "GTO-123-A", "Toyota", "Hilux", "Activo", "Juan P\u00e9rez"});
-            lblFoto.setText("Foto Veh\u00edculo");
+            String idBusq = txtBuscarId.getText().trim();
+            String placaBusq = txtBuscarPlacas.getText().trim();
+            if (idBusq.isEmpty() && placaBusq.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Ingrese un ID o Placa para buscar.");
+                return;
+            }
+            java.util.List<Vehiculo> vehiculos = ExcelVehiculoUtil.obtenerVehiculos();
+            Vehiculo encontrado = null;
+            for (Vehiculo v : vehiculos) {
+                if (v.getIdVehiculo() != null && !idBusq.isEmpty() && v.getIdVehiculo().equalsIgnoreCase(idBusq)) {
+                    encontrado = v; break;
+                }
+                if (v.getPlacas() != null && !placaBusq.isEmpty() && v.getPlacas().equalsIgnoreCase(placaBusq)) {
+                    encontrado = v; break;
+                }
+            }
+            if (encontrado != null) {
+                for (JTextField c : campos) { c.setText(""); }
+                txtId.setText(encontrado.getIdVehiculo());
+                txtPlacas.setText(encontrado.getPlacas());
+                txtMarca.setText(encontrado.getMarca());
+                txtModelo.setText(encontrado.getModelo());
+                txtAnio.setText(encontrado.getVersion());
+                txtColor.setText(encontrado.getColor());
+                txtKilometraje.setText(encontrado.getKilometraje());
+                txtRendimiento.setText(encontrado.getRendimiento());
+                txtSeguro.setText(encontrado.getSeguro());
+                txtVencimiento.setText(encontrado.getVencimientoSeguro());
+                txtMantenimiento.setText(encontrado.getUltimoMantenimiento());
+                txtEstado.setText(encontrado.getEstado());
+                txtRutaFoto.setText(encontrado.getRutaFoto());
+                
+                modelo.addRow(new Object[]{encontrado.getIdVehiculo(), encontrado.getPlacas(), encontrado.getMarca(), encontrado.getModelo(), encontrado.getEstado(), "N/A"});
+                
+                String rutaFoto = encontrado.getRutaFoto();
+                if (rutaFoto != null && !rutaFoto.trim().isEmpty() && new File(rutaFoto).exists()) {
+                    ImageIcon icono = new ImageIcon(rutaFoto);
+                    Image imagen = icono.getImage().getScaledInstance(250, 250, 4);
+                    lblFoto.setIcon(new ImageIcon(imagen));
+                    lblFoto.setText("");
+                } else {
+                    lblFoto.setIcon(null);
+                    lblFoto.setText("Sin Foto");
+                }
+            } else {
+                JOptionPane.showMessageDialog(this, "Veh\u00edculo no encontrado.");
+                btnLimpiar.doClick();
+            }
         });
         btnLimpiar.addActionListener(e -> {
             txtBuscarId.setText("");
@@ -483,9 +505,10 @@ extends JFrame {
         });
         btnMostrarTodos.addActionListener(e -> {
             modelo.setRowCount(0);
-            modelo.addRow(new Object[]{"VH-001", "GTO-123-A", "Toyota", "Hilux", "Activo", "Juan P\u00e9rez"});
-            modelo.addRow(new Object[]{"VH-002", "GTO-456-B", "Ford", "Ranger", "Libre", "Sin Asignar"});
-            modelo.addRow(new Object[]{"VH-003", "GTO-789-C", "Nissan", "NP300", "Mantenimiento", "Pedro L\u00f3pez"});
+            java.util.List<Vehiculo> vehiculos = ExcelVehiculoUtil.obtenerVehiculos();
+            for (Vehiculo v : vehiculos) {
+                modelo.addRow(new Object[]{v.getIdVehiculo(), v.getPlacas(), v.getMarca(), v.getModelo(), v.getEstado(), "N/A"});
+            }
         });
         panel.add((Component)panelBusqueda, "North");
         panel.add((Component)centro, "Center");
@@ -574,7 +597,7 @@ extends JFrame {
         form.add(cmbRol);
         form.add(new JLabel("Ruta Foto"));
         form.add(txtRutaFotoOperador);
-        DefaultTableModel modelo = new DefaultTableModel(new String[]{"ID", "Nombre", "Telefono", "Licencia", "Veh\u00edculo", "Rol"}, 0);
+        DefaultTableModel modelo = new DefaultTableModel(new String[]{"ID", "Nombre", "Telefono", "Licencia", "Veh\u00edculo", "Rol"}, 0) { @Override public boolean isCellEditable(int row, int column) { return false; } };
         actualizarTablaOperadores(modelo);
         JTable tabla = new JTable(modelo);
         JButton btnGuardar = this.crearBoton("Guardar Operador");
@@ -583,6 +606,14 @@ extends JFrame {
         btnGuardar.addActionListener(e -> {
             if (!txtNombre.getText().matches("[a-zA-Z\u00e1\u00e9\u00ed\u00f3\u00fa\u00c1\u00c9\u00cd\u00d3\u00da\u00f1\u00d1 ]+")) {
                 JOptionPane.showMessageDialog(this, "El nombre solo acepta letras");
+                return;
+            }
+            if (!txtApellidoP.getText().matches("[a-zA-Z\u00e1\u00e9\u00ed\u00f3\u00fa\u00c1\u00c9\u00cd\u00d3\u00da\u00f1\u00d1 ]+")) {
+                JOptionPane.showMessageDialog(this, "El apellido paterno solo acepta letras");
+                return;
+            }
+            if (!txtApellidoM.getText().matches("[a-zA-Z\u00e1\u00e9\u00ed\u00f3\u00fa\u00c1\u00c9\u00cd\u00d3\u00da\u00f1\u00d1 ]+")) {
+                JOptionPane.showMessageDialog(this, "El apellido materno solo acepta letras");
                 return;
             }
             if (!txtTelefono.getText().matches("\\d{10}")) {
@@ -637,13 +668,10 @@ extends JFrame {
         JTextField[] campos;
         JPanel panel = new JPanel(new BorderLayout(10, 10));
         panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        JPanel panelOperador = new JPanel(new GridLayout(3, 4, 5, 5));
+        JPanel panelOperador = new JPanel(new GridLayout(2, 6, 5, 5));
         panelOperador.setBorder(BorderFactory.createTitledBorder("Datos Operador"));
         JTextField txtIdOperador = this.crearCampo();
-        String letras = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-        String idGenerado = "" + letras.charAt((int)(Math.random() * (double)letras.length())) + letras.charAt((int)(Math.random() * (double)letras.length())) + "-" + (100 + (int)(Math.random() * 900.0));
-        txtIdOperador.setText(idGenerado);
-        txtIdOperador.setEnabled(false);
+        JButton btnBuscarOperador = this.crearBoton("Buscar");
         JTextField txtNombreOperador = this.crearCampo();
         JTextField txtLicenciaOperador = this.crearCampo();
         JTextField txtVehiculoActual = this.crearCampo();
@@ -652,12 +680,35 @@ extends JFrame {
         txtVehiculoActual.setEnabled(false);
         panelOperador.add(new JLabel("ID Operador"));
         panelOperador.add(txtIdOperador);
+        panelOperador.add(btnBuscarOperador);
         panelOperador.add(new JLabel("Nombre"));
         panelOperador.add(txtNombreOperador);
+        panelOperador.add(new JLabel("")); 
         panelOperador.add(new JLabel("Licencia"));
         panelOperador.add(txtLicenciaOperador);
         panelOperador.add(new JLabel("Veh\u00edculo Actual"));
         panelOperador.add(txtVehiculoActual);
+        panelOperador.add(new JLabel("")); 
+        panelOperador.add(new JLabel("")); 
+
+        btnBuscarOperador.addActionListener(e -> {
+            String idOp = txtIdOperador.getText().trim();
+            if (idOp.isEmpty()) return;
+            java.util.List<Operador> ops = ExcelOperadorUtil.obtenerOperadores();
+            Operador encontrado = null;
+            for (Operador op : ops) {
+                if (op.getId() != null && op.getId().equalsIgnoreCase(idOp)) {
+                    encontrado = op; break;
+                }
+            }
+            if (encontrado != null) {
+                txtNombreOperador.setText(encontrado.getNombre() + " " + encontrado.getApellidoP());
+                txtLicenciaOperador.setText(encontrado.getLicencia());
+                txtVehiculoActual.setText("Ninguno");
+            } else {
+                JOptionPane.showMessageDialog(this, "Operador no encontrado");
+            }
+        });
         JPanel panelBusqueda = new JPanel(new GridLayout(2, 4, 5, 5));
         panelBusqueda.setBorder(BorderFactory.createTitledBorder("Buscar Veh\u00edculo"));
         JTextField txtBuscarId = this.crearCampo();
@@ -734,21 +785,63 @@ extends JFrame {
         panelBotones.add(btnLiberar);
         panelBotones.add(btnCancelar);
         btnBuscar.addActionListener(e -> {
-            txtIdVehiculo.setText("VH-001");
-            txtPlacas.setText("GTO-123-A");
-            txtMarca.setText("Toyota");
-            txtModelo.setText("Hilux");
-            txtAnio.setText("2024");
-            txtColor.setText("Blanco");
-            txtCombustible.setText("Diesel");
-            txtEstado.setText("Activo");
-            txtKilometraje.setText("24500");
-            txtRuta.setText("Ruta Salamanca");
-            txtSeguro.setText("AXA");
-            txtVencimiento.setText("12/12/2026");
-            txtOperadorActual.setText("Sin Asignar");
-            txtEstadoAsignacion.setText("LIBRE");
-            lblFoto.setText("Foto Veh\u00edculo");
+            String idBusq = txtBuscarId.getText().trim();
+            String placaBusq = txtBuscarPlacas.getText().trim();
+            if (idBusq.isEmpty() && placaBusq.isEmpty()) return;
+            java.util.List<Vehiculo> vehiculos = ExcelVehiculoUtil.obtenerVehiculos();
+            Vehiculo encontrado = null;
+            for (Vehiculo v : vehiculos) {
+                if (v.getIdVehiculo() != null && !idBusq.isEmpty() && v.getIdVehiculo().equalsIgnoreCase(idBusq)) {
+                    encontrado = v; break;
+                }
+                if (v.getPlacas() != null && !placaBusq.isEmpty() && v.getPlacas().equalsIgnoreCase(placaBusq)) {
+                    encontrado = v; break;
+                }
+            }
+            if (encontrado != null) {
+                txtIdVehiculo.setText(encontrado.getIdVehiculo());
+                txtPlacas.setText(encontrado.getPlacas());
+                txtMarca.setText(encontrado.getMarca());
+                txtModelo.setText(encontrado.getModelo());
+                txtAnio.setText(encontrado.getVersion());
+                txtColor.setText(encontrado.getColor());
+                txtCombustible.setText(encontrado.getRendimiento());
+                txtEstado.setText(encontrado.getEstado());
+                txtKilometraje.setText(encontrado.getKilometraje());
+                txtRuta.setText("N/A");
+                txtSeguro.setText(encontrado.getSeguro());
+                txtVencimiento.setText(encontrado.getVencimientoSeguro());
+                txtOperadorActual.setText("Sin Asignar");
+                txtEstadoAsignacion.setText(encontrado.getEstado());
+                
+                String rutaFoto = encontrado.getRutaFoto();
+                if (rutaFoto != null && !rutaFoto.trim().isEmpty() && new File(rutaFoto).exists()) {
+                    ImageIcon icono = new ImageIcon(rutaFoto);
+                    Image imagen = icono.getImage().getScaledInstance(250, 250, 4);
+                    lblFoto.setIcon(new ImageIcon(imagen));
+                    lblFoto.setText("");
+                } else {
+                    lblFoto.setIcon(null);
+                    lblFoto.setText("Sin Foto");
+                }
+            } else {
+                JOptionPane.showMessageDialog(this, "Veh\u00edculo no encontrado");
+            }
+        });
+
+        btnAsignar.addActionListener(e -> {
+            String idOp = txtIdOperador.getText().trim();
+            String idVeh = txtIdVehiculo.getText().trim();
+            String estadoVeh = txtEstadoAsignacion.getText().trim();
+            if (idOp.isEmpty() || idVeh.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Debe buscar un Operador y un Veh\u00edculo primero.");
+                return;
+            }
+            if (!estadoVeh.equalsIgnoreCase("Disponible")) {
+                JOptionPane.showMessageDialog(this, "El veh\u00edculo seleccionado no est\u00e1 'Disponible'.");
+                return;
+            }
+            JOptionPane.showMessageDialog(this, "Asignaci\u00f3n exitosa (Validaci\u00f3n de estado 'Disponible' completada).");
         });
         btnLimpiar.addActionListener(e -> {
             txtBuscarId.setText("");
@@ -769,20 +862,22 @@ extends JFrame {
     }
 
     private void mostrarViajes() {
-        JPanel panelPrincipal = new JPanel(new BorderLayout());
-        JTabbedPane tabs = new JTabbedPane();
         if (this.esAdmin()) {
+            JPanel panelPrincipal = new JPanel(new BorderLayout());
+            JTabbedPane tabs = new JTabbedPane();
             tabs.addTab("Registro Viaje", this.crearPanelRegistroViaje());
+            tabs.addTab("Consulta Viaje", this.crearPanelConsultaViaje());
+            panelPrincipal.add((Component)tabs, "Center");
+            this.panelContenido.add(panelPrincipal);
+        } else {
+            this.panelContenido.add(this.crearPanelConsultaViaje(), BorderLayout.CENTER);
         }
-        tabs.addTab("Consulta Viaje", this.crearPanelConsultaViaje());
-        panelPrincipal.add((Component)tabs, "Center");
-        this.panelContenido.add(panelPrincipal);
     }
 
     private JPanel crearPanelRegistroViaje() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
         panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        JPanel panelGeneral = new JPanel(new GridLayout(5, 4, 5, 5));
+        JPanel panelGeneral = new JPanel(new GridLayout(0, 4, 5, 5));
         panelGeneral.setBorder(BorderFactory.createTitledBorder("Informaci\u00f3n General"));
         JTextField txtIdViaje = this.crearCampo();
         txtIdViaje.setText(this.generarIdViaje());
@@ -801,7 +896,7 @@ extends JFrame {
         panelGeneral.add(txtHoraLlegada);
         panelGeneral.add(new JLabel("Estado"));
         panelGeneral.add(cmbEstado);
-        JPanel panelOperador = new JPanel(new GridLayout(3, 4, 5, 5));
+        JPanel panelOperador = new JPanel(new GridLayout(0, 4, 5, 5));
         panelOperador.setBorder(BorderFactory.createTitledBorder("Operador"));
         JTextField txtIdOperador = this.crearCampo();
         JTextField txtNombreOperador = this.crearCampo();
@@ -815,7 +910,7 @@ extends JFrame {
         panelOperador.add(txtLicencia);
         panelOperador.add(new JLabel("Tel\u00e9fono"));
         panelOperador.add(txtTelefono);
-        JPanel panelVehiculo = new JPanel(new GridLayout(3, 4, 5, 5));
+        JPanel panelVehiculo = new JPanel(new GridLayout(0, 4, 5, 5));
         panelVehiculo.setBorder(BorderFactory.createTitledBorder("Veh\u00edculo"));
         JTextField txtIdVehiculo = this.crearCampo();
         JTextField txtMarca = this.crearCampo();
@@ -829,30 +924,28 @@ extends JFrame {
         panelVehiculo.add(txtModelo);
         panelVehiculo.add(new JLabel("Placas"));
         panelVehiculo.add(txtPlacas);
-        JPanel panelRuta = new JPanel(new GridLayout(4, 4, 5, 5));
+        JPanel panelRuta = new JPanel(new GridLayout(0, 4, 5, 5));
         panelRuta.setBorder(BorderFactory.createTitledBorder("Ruta"));
         JTextField txtRuta = this.crearCampo();
-        JTextField txtOrigen = this.crearCampo();
-        JTextField txtDestino = this.crearCampo();
+        String[] estadosMexico = {"Aguascalientes", "Baja California", "Baja California Sur", "Campeche", "Chiapas", "Chihuahua", "Ciudad de M\u00e9xico", "Coahuila", "Colima", "Durango", "Guanajuato", "Guerrero", "Hidalgo", "Jalisco", "Estado de M\u00e9xico", "Michoac\u00e1n", "Morelos", "Nayarit", "Nuevo Le\u00f3n", "Oaxaca", "Puebla", "Quer\u00e9taro", "Quintana Roo", "San Luis Potos\u00ed", "Sinaloa", "Sonora", "Tabasco", "Tamaulipas", "Tlaxcala", "Veracruz", "Yucat\u00e1n", "Zacatecas"};
+        JComboBox<String> cmbOrigen = new JComboBox<>(estadosMexico);
+        JComboBox<String> cmbDestino = new JComboBox<>(estadosMexico);
         JTextField txtDistancia = this.crearCampo();
         JTextField txtTiempo = this.crearCampo();
         panelRuta.add(new JLabel("Ruta"));
         panelRuta.add(txtRuta);
         panelRuta.add(new JLabel("Origen"));
-        panelRuta.add(txtOrigen);
+        panelRuta.add(cmbOrigen);
         panelRuta.add(new JLabel("Destino"));
-        panelRuta.add(txtDestino);
+        panelRuta.add(cmbDestino);
         panelRuta.add(new JLabel("Distancia"));
         panelRuta.add(txtDistancia);
         panelRuta.add(new JLabel("Tiempo Estimado"));
         panelRuta.add(txtTiempo);
-        JPanel panelObs = new JPanel(new BorderLayout());
-        panelObs.setBorder(BorderFactory.createTitledBorder("Observaciones"));
-        JTextArea txtObs = new JTextArea(5, 20);
-        panelObs.add(new JScrollPane(txtObs));
-        DefaultTableModel modelo = new DefaultTableModel(new String[]{"ID Viaje", "Fecha", "Operador", "Veh\u00edculo", "Ruta", "Estado"}, 0);
-        JTable tabla = new JTable(modelo);
-        JScrollPane scrollTabla = new JScrollPane(tabla);
+        JPanel panelInforme = new JPanel(new BorderLayout());
+        panelInforme.setBorder(BorderFactory.createTitledBorder("Informe del Viaje"));
+        JTextArea txtInforme = new JTextArea(10, 20);
+        panelInforme.add(new JScrollPane(txtInforme));
         JPanel panelBotones = new JPanel();
         JButton btnGuardar = this.crearBoton("Guardar Viaje");
         JButton btnLimpiar = this.crearBoton("Limpiar");
@@ -871,24 +964,23 @@ extends JFrame {
                 txtIdViaje.getText(), txtFecha.getText(), txtHoraSalida.getText(), txtHoraLlegada.getText(),
                 (String)cmbEstado.getSelectedItem(), txtIdOperador.getText(), txtNombreOperador.getText(),
                 txtLicencia.getText(), txtTelefono.getText(), txtIdVehiculo.getText(), txtMarca.getText(),
-                txtModelo.getText(), txtPlacas.getText(), txtRuta.getText(), txtOrigen.getText(),
-                txtDestino.getText(), txtDistancia.getText(), txtTiempo.getText(), txtObs.getText()
+                txtModelo.getText(), txtPlacas.getText(), txtRuta.getText(), (String)cmbOrigen.getSelectedItem(),
+                (String)cmbDestino.getSelectedItem(), txtDistancia.getText(), txtTiempo.getText(), txtInforme.getText()
             );
             ExcelViajeUtil.guardarViaje(viaje);
 
-            modelo.addRow(new Object[]{txtIdViaje.getText(), txtFecha.getText(), txtNombreOperador.getText(), txtMarca.getText(), txtRuta.getText(), cmbEstado.getSelectedItem()});
             JOptionPane.showMessageDialog(this, "Viaje guardado en Excel correctamente");
             txtIdViaje.setText(this.generarIdViaje());
+            txtInforme.setText("");
         });
-        JPanel superior = new JPanel(new GridLayout(4, 1, 10, 10));
+        JPanel superior = new JPanel(new GridLayout(0, 1, 10, 10));
         superior.add(panelGeneral);
         superior.add(panelOperador);
         superior.add(panelVehiculo);
         superior.add(panelRuta);
         panel.add((Component)superior, "North");
-        panel.add((Component)panelObs, "Center");
-        panel.add((Component)scrollTabla, "South");
-        panel.add((Component)panelBotones, "Last");
+        panel.add((Component)panelInforme, "Center");
+        panel.add((Component)panelBotones, "South");
         return panel;
     }
 
@@ -909,9 +1001,30 @@ extends JFrame {
         panelBusqueda.add(txtBuscarVehiculo);
         panelBusqueda.add(btnBuscar);
         panelBusqueda.add(btnMostrar);
-        DefaultTableModel modelo = new DefaultTableModel(new String[]{"ID Viaje", "Fecha", "Operador", "Veh\u00edculo", "Ruta", "Estado"}, 0);
+        DefaultTableModel modelo = new DefaultTableModel(new String[]{"ID Viaje", "Fecha", "Operador", "Veh\u00edculo", "Ruta", "Estado"}, 0) { @Override public boolean isCellEditable(int row, int column) { return false; } };
         JTable tabla = new JTable(modelo);
         JScrollPane scroll = new JScrollPane(tabla);
+        btnBuscar.addActionListener(e -> {
+            modelo.setRowCount(0);
+            String idBusq = txtBuscarId.getText().trim();
+            String opBusq = txtBuscarOperador.getText().trim();
+            String vehBusq = txtBuscarVehiculo.getText().trim();
+            if (idBusq.isEmpty() && opBusq.isEmpty() && vehBusq.isEmpty()) return;
+            java.util.List<Viaje> viajes = ExcelViajeUtil.obtenerViajes();
+            for (Viaje v : viajes) {
+                boolean matchId = idBusq.isEmpty() || (v.getIdViaje() != null && v.getIdViaje().equalsIgnoreCase(idBusq));
+                boolean matchOp = opBusq.isEmpty() || (v.getNombreOperador() != null && v.getNombreOperador().toLowerCase().contains(opBusq.toLowerCase()));
+                boolean matchVeh = vehBusq.isEmpty() || (v.getMarca() != null && v.getMarca().toLowerCase().contains(vehBusq.toLowerCase()));
+                if (matchId && matchOp && matchVeh) {
+                    modelo.addRow(new Object[]{
+                        v.getIdViaje(), v.getFecha(), v.getNombreOperador(), v.getMarca(), v.getRuta(), v.getEstado()
+                    });
+                }
+            }
+            if (modelo.getRowCount() == 0) {
+                JOptionPane.showMessageDialog(this, "No se encontraron viajes con esos criterios.");
+            }
+        });
         btnMostrar.addActionListener(e -> {
             modelo.setRowCount(0);
             java.util.List<Viaje> viajes = ExcelViajeUtil.obtenerViajes();
@@ -927,20 +1040,22 @@ extends JFrame {
     }
 
     private void mostrarCombustible() {
-        JPanel panelPrincipal = new JPanel(new BorderLayout());
-        JTabbedPane tabs = new JTabbedPane();
         if (this.esAdmin()) {
+            JPanel panelPrincipal = new JPanel(new BorderLayout());
+            JTabbedPane tabs = new JTabbedPane();
             tabs.addTab("Registro Combustible", this.crearPanelRegistroCombustible());
+            tabs.addTab("Consulta Combustible", this.crearPanelConsultaCombustible());
+            panelPrincipal.add((Component)tabs, "Center");
+            this.panelContenido.add(panelPrincipal);
+        } else {
+            this.panelContenido.add(this.crearPanelConsultaCombustible(), BorderLayout.CENTER);
         }
-        tabs.addTab("Consulta Combustible", this.crearPanelConsultaCombustible());
-        panelPrincipal.add((Component)tabs, "Center");
-        this.panelContenido.add(panelPrincipal);
     }
 
     private JPanel crearPanelRegistroCombustible() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
         panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        JPanel form = new JPanel(new GridLayout(10, 4, 5, 5));
+        JPanel form = new JPanel(new GridLayout(0, 4, 5, 5));
         JTextField txtId = this.crearCampo();
         txtId.setText(this.generarIdCombustible());
         txtId.setEnabled(false);
@@ -1039,7 +1154,7 @@ extends JFrame {
         txtKmInicial.getDocument().addDocumentListener(calculoListener);
         txtKmFinal.getDocument().addDocumentListener(calculoListener);
 
-        DefaultTableModel modelo = new DefaultTableModel(new String[]{"ID", "Veh\u00edculo", "Litros", "Total", "Rendimiento"}, 0);
+        DefaultTableModel modelo = new DefaultTableModel(new String[]{"ID", "Veh\u00edculo", "Litros", "Total", "Rendimiento"}, 0) { @Override public boolean isCellEditable(int row, int column) { return false; } };
         JTable tabla = new JTable(modelo);
         JScrollPane scrollTabla = new JScrollPane(tabla);
         JPanel botones = new JPanel();
@@ -1099,9 +1214,26 @@ extends JFrame {
         busqueda.add(txtBuscarFecha);
         busqueda.add(btnBuscar);
         busqueda.add(btnMostrar);
-        DefaultTableModel modelo = new DefaultTableModel(new String[]{"ID", "Fecha", "Veh\u00edculo", "Litros", "Total", "Rendimiento"}, 0);
+        DefaultTableModel modelo = new DefaultTableModel(new String[]{"ID", "Fecha", "Veh\u00edculo", "Litros", "Total", "Rendimiento"}, 0) { @Override public boolean isCellEditable(int row, int column) { return false; } };
         JTable tabla = new JTable(modelo);
         JScrollPane scroll = new JScrollPane(tabla);
+        btnBuscar.addActionListener(e -> {
+            modelo.setRowCount(0);
+            String vehBusq = txtBuscarVehiculo.getText().trim();
+            String fchBusq = txtBuscarFecha.getText().trim();
+            if (vehBusq.isEmpty() && fchBusq.isEmpty()) return;
+            java.util.List<Combustible> combustibles = ExcelCombustibleUtil.obtenerCombustibles();
+            for (Combustible c : combustibles) {
+                boolean matchVeh = vehBusq.isEmpty() || (c.getMarca() != null && c.getMarca().toLowerCase().contains(vehBusq.toLowerCase())) || (c.getPlacas() != null && c.getPlacas().toLowerCase().contains(vehBusq.toLowerCase()));
+                boolean matchFch = fchBusq.isEmpty() || (c.getFecha() != null && c.getFecha().equalsIgnoreCase(fchBusq));
+                if (matchVeh && matchFch) {
+                    modelo.addRow(new Object[]{c.getIdRegistro(), c.getFecha(), c.getMarca(), c.getLitros(), "$" + String.format("%.2f", c.getTotal()), String.format("%.2f", c.getRendimiento()) + " km/l"});
+                }
+            }
+            if (modelo.getRowCount() == 0) {
+                JOptionPane.showMessageDialog(this, "No se encontraron registros de combustible con esos criterios.");
+            }
+        });
         btnMostrar.addActionListener(e -> {
             modelo.setRowCount(0);
             java.util.List<Combustible> combustibles = ExcelCombustibleUtil.obtenerCombustibles();
@@ -1115,21 +1247,23 @@ extends JFrame {
     }
 
     private void mostrarMantenimiento() {
-        JPanel panelPrincipal = new JPanel(new BorderLayout());
-        JTabbedPane tabs = new JTabbedPane();
         if (this.esAdmin()) {
+            JPanel panelPrincipal = new JPanel(new BorderLayout());
+            JTabbedPane tabs = new JTabbedPane();
             tabs.addTab("Registro Mantenimiento", this.crearPanelRegistroMantenimiento());
             tabs.addTab("Programaci\u00f3n Mantenimiento", this.crearPanelProgramacionMantenimiento());
+            tabs.addTab("Consulta Mantenimiento", this.crearPanelConsultaMantenimiento());
+            panelPrincipal.add((Component)tabs, "Center");
+            this.panelContenido.add(panelPrincipal);
+        } else {
+            this.panelContenido.add(this.crearPanelConsultaMantenimiento(), BorderLayout.CENTER);
         }
-        tabs.addTab("Consulta Mantenimiento", this.crearPanelConsultaMantenimiento());
-        panelPrincipal.add((Component)tabs, "Center");
-        this.panelContenido.add(panelPrincipal);
     }
 
     private JPanel crearPanelRegistroMantenimiento() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
         panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        JPanel form = new JPanel(new GridLayout(14, 4, 5, 5));
+        JPanel form = new JPanel(new GridLayout(0, 4, 5, 5));
         JTextField txtId = this.crearCampo();
         txtId.setText(this.generarIdMantenimiento());
         txtId.setEnabled(false);
@@ -1143,8 +1277,10 @@ extends JFrame {
         JTextField txtKilometraje = this.crearCampo();
         JComboBox<String> cmbTipo = new JComboBox<String>(new String[]{"Preventivo", "Correctivo", "Emergencia", "Cambio Aceite", "Frenos", "Motor", "Suspensi\u00f3n"});
         JTextField txtDescripcion = this.crearCampo();
-        JTextField txtDiagnostico = this.crearCampo();
-        JTextField txtTrabajo = this.crearCampo();
+        JTextArea txtDiagnostico = new JTextArea(3, 20);
+        JScrollPane scrollDiag = new JScrollPane(txtDiagnostico);
+        JTextArea txtTrabajo = new JTextArea(3, 20);
+        JScrollPane scrollTrab = new JScrollPane(txtTrabajo);
         JTextField txtRefacciones = this.crearCampo();
         JTextField txtTaller = this.crearCampo();
         JTextField txtTecnico = this.crearCampo();
@@ -1181,9 +1317,9 @@ extends JFrame {
         form.add(new JLabel("Descripci\u00f3n"));
         form.add(txtDescripcion);
         form.add(new JLabel("Diagn\u00f3stico"));
-        form.add(txtDiagnostico);
+        form.add(scrollDiag);
         form.add(new JLabel("Trabajo"));
-        form.add(txtTrabajo);
+        form.add(scrollTrab);
         form.add(new JLabel("Refacciones"));
         form.add(txtRefacciones);
         form.add(new JLabel("Taller"));
@@ -1206,7 +1342,7 @@ extends JFrame {
         form.add(txtRutaFoto);
         form.add(new JLabel("Ruta Factura"));
         form.add(txtRutaFactura);
-        DefaultTableModel modelo = new DefaultTableModel(new String[]{"ID", "Veh\u00edculo", "Tipo", "Costo", "Estado"}, 0);
+        DefaultTableModel modelo = new DefaultTableModel(new String[]{"ID", "Veh\u00edculo", "Tipo", "Costo", "Estado"}, 0) { @Override public boolean isCellEditable(int row, int column) { return false; } };
         JTable tabla = new JTable(modelo);
         JScrollPane scrollTabla = new JScrollPane(tabla);
         JPanel botones = new JPanel();
@@ -1258,9 +1394,26 @@ extends JFrame {
         busqueda.add(txtFecha);
         busqueda.add(btnBuscar);
         busqueda.add(btnMostrar);
-        DefaultTableModel modelo = new DefaultTableModel(new String[]{"ID", "Veh\u00edculo", "Tipo", "Fecha", "Costo", "Estado"}, 0);
+        DefaultTableModel modelo = new DefaultTableModel(new String[]{"ID", "Veh\u00edculo", "Tipo", "Fecha", "Costo", "Estado"}, 0) { @Override public boolean isCellEditable(int row, int column) { return false; } };
         JTable tabla = new JTable(modelo);
         JScrollPane scroll = new JScrollPane(tabla);
+        btnBuscar.addActionListener(e -> {
+            modelo.setRowCount(0);
+            String vehBusq = txtVehiculo.getText().trim();
+            String fchBusq = txtFecha.getText().trim();
+            if (vehBusq.isEmpty() && fchBusq.isEmpty()) return;
+            java.util.List<Mantenimiento> mantenimientos = ExcelMantenimientoUtil.obtenerMantenimientos();
+            for (Mantenimiento m : mantenimientos) {
+                boolean matchVeh = vehBusq.isEmpty() || (m.getMarca() != null && m.getMarca().toLowerCase().contains(vehBusq.toLowerCase())) || (m.getModelo() != null && m.getModelo().toLowerCase().contains(vehBusq.toLowerCase())) || (m.getPlacas() != null && m.getPlacas().toLowerCase().contains(vehBusq.toLowerCase()));
+                boolean matchFch = fchBusq.isEmpty() || (m.getFecha() != null && m.getFecha().equalsIgnoreCase(fchBusq));
+                if (matchVeh && matchFch) {
+                    modelo.addRow(new Object[]{m.getIdMantenimiento(), m.getMarca() + " " + m.getModelo(), m.getTipoMantenimiento(), m.getFecha(), "$" + m.getCostoTotal(), m.getEstado()});
+                }
+            }
+            if (modelo.getRowCount() == 0) {
+                JOptionPane.showMessageDialog(this, "No se encontraron mantenimientos con esos criterios.");
+            }
+        });
         btnMostrar.addActionListener(e -> {
             modelo.setRowCount(0);
             java.util.List<Mantenimiento> mantenimientos = ExcelMantenimientoUtil.obtenerMantenimientos();
@@ -1276,7 +1429,7 @@ extends JFrame {
     private JPanel crearPanelProgramacionMantenimiento() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
         panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        DefaultTableModel modelo = new DefaultTableModel(new String[]{"Veh\u00edculo", "Placas", "Pr\u00f3ximo Servicio", "Pr\u00f3ximo KM", "Prioridad", "Estado"}, 0);
+        DefaultTableModel modelo = new DefaultTableModel(new String[]{"Veh\u00edculo", "Placas", "Pr\u00f3ximo Servicio", "Pr\u00f3ximo KM", "Prioridad", "Estado"}, 0) { @Override public boolean isCellEditable(int row, int column) { return false; } };
         JTable tabla = new JTable(modelo);
         JScrollPane scroll = new JScrollPane(tabla);
         modelo.addRow(new Object[]{"Toyota Hilux", "GTO-123-A", "30/06/2026", "50000", "Alta", "Pendiente"});
@@ -1290,37 +1443,57 @@ extends JFrame {
     }
 
     private void mostrarReportes() {
-        JPanel panelPrincipal = new JPanel(new BorderLayout());
-        JTabbedPane tabs = new JTabbedPane();
         if (this.esAdmin()) {
+            JPanel panelPrincipal = new JPanel(new BorderLayout());
+            JTabbedPane tabs = new JTabbedPane();
             tabs.addTab("Dashboard", this.crearPanelDashboard());
             tabs.addTab("Veh\u00edculos", this.crearPanelReporteVehiculos());
             tabs.addTab("Operadores", this.crearPanelReporteOperadores());
-        }
-        // Viajes: acceso general (OPERADOR solo ve este reporte)
-        tabs.addTab("Viajes", this.crearPanelReporteViajes());
-        if (this.esAdmin()) {
+            tabs.addTab("Viajes", this.crearPanelReporteViajes());
             tabs.addTab("Combustible", this.crearPanelReporteCombustible());
             tabs.addTab("Mantenimiento", this.crearPanelReporteMantenimiento());
             tabs.addTab("Financieros", this.crearPanelReporteFinanciero());
             tabs.addTab("Estad\u00edsticas", this.crearPanelEstadisticas());
+            panelPrincipal.add((Component)tabs, "Center");
+            this.panelContenido.add(panelPrincipal);
+        } else {
+            this.panelContenido.add(this.crearPanelReporteViajes(), BorderLayout.CENTER);
         }
-        panelPrincipal.add((Component)tabs, "Center");
-        this.panelContenido.add(panelPrincipal);
     }
 
     private JPanel crearPanelDashboard() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
         JPanel tarjetas = new JPanel(new GridLayout(2, 3, 10, 10));
-        tarjetas.add(this.crearTarjeta("Veh\u00edculos Activos", "24"));
-        tarjetas.add(this.crearTarjeta("Operadores", "18"));
-        tarjetas.add(this.crearTarjeta("Viajes Hoy", "42"));
-        tarjetas.add(this.crearTarjeta("Combustible", "$12,500"));
-        tarjetas.add(this.crearTarjeta("Mantenimientos", "5"));
-        tarjetas.add(this.crearTarjeta("Costo Operativo", "$45,800"));
+        
+        int totalVeh = ExcelVehiculoUtil.obtenerVehiculos().size();
+        int totalOp = ExcelOperadorUtil.obtenerOperadores().size();
+        int totalViajes = ExcelViajeUtil.obtenerViajes().size();
+        int totalMant = ExcelMantenimientoUtil.obtenerMantenimientos().size();
+        
+        double costoComb = 0;
+        for (Combustible c : ExcelCombustibleUtil.obtenerCombustibles()) costoComb += c.getTotal();
+        
+        double costoMant = 0;
+        for (Mantenimiento m : ExcelMantenimientoUtil.obtenerMantenimientos()) costoMant += m.getCostoTotal();
+        
+        tarjetas.add(this.crearTarjeta("Veh\u00edculos Registrados", String.valueOf(totalVeh)));
+        tarjetas.add(this.crearTarjeta("Operadores de Alta", String.valueOf(totalOp)));
+        tarjetas.add(this.crearTarjeta("Historial de Viajes", String.valueOf(totalViajes)));
+        tarjetas.add(this.crearTarjeta("Gasto Combustible", String.format("$%.2f", costoComb)));
+        tarjetas.add(this.crearTarjeta("Unidades en Taller", String.valueOf(totalMant)));
+        tarjetas.add(this.crearTarjeta("Inversi\u00f3n Talleres", String.format("$%.2f", costoMant)));
+        
         panel.add((Component)tarjetas, "North");
         JTextArea area = new JTextArea();
-        area.setText("DASHBOARD GENERAL\n\n\u2022 Veh\u00edculos activos\n\u2022 Viajes realizados\n\u2022 Estad\u00edsticas generales\n\u2022 Costos operativos\n\u2022 Consumo combustible\n\u2022 Mantenimientos pendientes");
+        area.setEditable(false);
+        area.setText("        RESUMEN OPERATIVO DEL SISTEMA (EJECUCI\u00d3N REAL)\n" +
+                     "--------------------------------------------------------------\n" +
+                     "* Flota Vehicular: " + totalVeh + " unidades mapeadas.\n" +
+                     "* Fuerza Laboral:  " + totalOp + " operadores integrados.\n" +
+                     "* Log\u00edstica:       " + totalViajes + " despachos generados en la hoja de Viajes.\n" +
+                     "* Mantenimiento:   " + totalMant + " registros acumulados en el historial t\u00e9cnico.\n" +
+                     "--------------------------------------------------------------\n" +
+                     "Los datos superiores se sincronizan de forma automatizada al abrir el panel de Reportes.");
         panel.add((Component)new JScrollPane(area), "Center");
         return panel;
     }
@@ -1329,9 +1502,10 @@ extends JFrame {
         JPanel card = new JPanel(new BorderLayout());
         card.setBorder(BorderFactory.createLineBorder(Color.GRAY, 1));
         JLabel lblTitulo = new JLabel(titulo, 0);
-        lblTitulo.setFont(new Font("Segoe UI", 1, 16));
+        lblTitulo.setFont(new Font("Segoe UI", 1, 12));
         JLabel lblValor = new JLabel(valor, 0);
-        lblValor.setFont(new Font("Segoe UI", 1, 28));
+        lblValor.setFont(new Font("Segoe UI", 1, 20));
+        lblValor.setForeground(new Color(0, 153, 51));
         card.add((Component)lblTitulo, "North");
         card.add((Component)lblValor, "Center");
         return card;
@@ -1339,67 +1513,110 @@ extends JFrame {
 
     private JPanel crearPanelReporteVehiculos() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
-        DefaultTableModel modelo = new DefaultTableModel(new String[]{"ID", "Placas", "Marca", "Modelo", "Estado", "Operador"}, 0);
+        DefaultTableModel modelo = new DefaultTableModel(new String[]{"ID", "Placas", "Marca", "Modelo", "Estado", "Operador"}, 0) { @Override public boolean isCellEditable(int row, int column) { return false; } };
         JTable tabla = new JTable(modelo);
         JScrollPane scroll = new JScrollPane(tabla);
-        modelo.addRow(new Object[]{"VH-001", "GTO-123", "Toyota", "Hilux", "Activo", "Juan P\u00e9rez"});
+        for (Vehiculo v : ExcelVehiculoUtil.obtenerVehiculos()) {
+            modelo.addRow(new Object[]{v.getIdVehiculo(), v.getPlacas(), v.getMarca(), v.getModelo(), v.getEstado(), "N/A"});
+        }
         panel.add((Component)scroll, "Center");
         return panel;
     }
 
     private JPanel crearPanelReporteOperadores() {
         JPanel panel = new JPanel(new BorderLayout());
-        DefaultTableModel modelo = new DefaultTableModel(new String[]{"ID", "Nombre", "Veh\u00edculo", "Licencia", "Estado"}, 0);
+        DefaultTableModel modelo = new DefaultTableModel(new String[]{"ID", "Nombre", "Veh\u00edculo", "Licencia", "Estado"}, 0) { @Override public boolean isCellEditable(int row, int column) { return false; } };
         JTable tabla = new JTable(modelo);
         JScrollPane scroll = new JScrollPane(tabla);
-        modelo.addRow(new Object[]{"OP-001", "Juan P\u00e9rez", "Toyota Hilux", "Vigente", "Activo"});
+        for (Operador op : ExcelOperadorUtil.obtenerOperadores()) {
+            modelo.addRow(new Object[]{op.getId(), op.getNombre(), "N/A", op.getLicencia(), "Activo"});
+        }
         panel.add((Component)scroll, "Center");
         return panel;
     }
 
     private JPanel crearPanelReporteViajes() {
         JPanel panel = new JPanel(new BorderLayout());
-        DefaultTableModel modelo = new DefaultTableModel(new String[]{"ID Viaje", "Fecha", "Operador", "Veh\u00edculo", "Ruta", "Estado"}, 0);
+        DefaultTableModel modelo = new DefaultTableModel(new String[]{"ID Viaje", "Fecha", "Operador", "Veh\u00edculo", "Ruta", "Estado"}, 0) { @Override public boolean isCellEditable(int row, int column) { return false; } };
         JTable tabla = new JTable(modelo);
         JScrollPane scroll = new JScrollPane(tabla);
-        modelo.addRow(new Object[]{"VJ-001", "25/05/2026", "Juan P\u00e9rez", "Toyota", "Salamanca", "Finalizado"});
+        for (Viaje v : ExcelViajeUtil.obtenerViajes()) {
+            modelo.addRow(new Object[]{v.getIdViaje(), v.getFecha(), v.getNombreOperador(), v.getMarca(), v.getRuta(), v.getEstado()});
+        }
         panel.add((Component)scroll, "Center");
         return panel;
     }
 
     private JPanel crearPanelReporteCombustible() {
         JPanel panel = new JPanel(new BorderLayout());
-        DefaultTableModel modelo = new DefaultTableModel(new String[]{"Veh\u00edculo", "Litros", "Costo", "Rendimiento"}, 0);
+        DefaultTableModel modelo = new DefaultTableModel(new String[]{"Veh\u00edculo", "Litros", "Costo", "Rendimiento"}, 0) { @Override public boolean isCellEditable(int row, int column) { return false; } };
         JTable tabla = new JTable(modelo);
         JScrollPane scroll = new JScrollPane(tabla);
-        modelo.addRow(new Object[]{"Toyota Hilux", "45", "$1200", "15 km/l"});
+        for (Combustible c : ExcelCombustibleUtil.obtenerCombustibles()) {
+            modelo.addRow(new Object[]{c.getMarca(), c.getLitros(), String.format("$%.2f", c.getTotal()), c.getRendimiento() + " km/l"});
+        }
         panel.add((Component)scroll, "Center");
         return panel;
     }
 
     private JPanel crearPanelReporteMantenimiento() {
         JPanel panel = new JPanel(new BorderLayout());
-        DefaultTableModel modelo = new DefaultTableModel(new String[]{"Veh\u00edculo", "Tipo", "Fecha", "Costo", "Estado"}, 0);
+        DefaultTableModel modelo = new DefaultTableModel(new String[]{"Veh\u00edculo", "Tipo", "Fecha", "Costo", "Estado"}, 0) { @Override public boolean isCellEditable(int row, int column) { return false; } };
         JTable tabla = new JTable(modelo);
         JScrollPane scroll = new JScrollPane(tabla);
-        modelo.addRow(new Object[]{"Toyota Hilux", "Preventivo", "25/05/2026", "$4500", "Finalizado"});
+        for (Mantenimiento m : ExcelMantenimientoUtil.obtenerMantenimientos()) {
+            modelo.addRow(new Object[]{m.getMarca() + " " + m.getModelo(), m.getTipoMantenimiento(), m.getFecha(), String.format("$%.2f", m.getCostoTotal()), m.getEstado()});
+        }
         panel.add((Component)scroll, "Center");
         return panel;
     }
 
     private JPanel crearPanelReporteFinanciero() {
         JPanel panel = new JPanel(new GridLayout(4, 1, 10, 10));
-        panel.add(this.crearTarjeta("Combustible", "$25,000"));
-        panel.add(this.crearTarjeta("Mantenimiento", "$18,000"));
-        panel.add(this.crearTarjeta("Viajes", "$32,000"));
-        panel.add(this.crearTarjeta("Costo Total", "$75,000"));
+        double totalComb = 0;
+        for (Combustible c : ExcelCombustibleUtil.obtenerCombustibles()) totalComb += c.getTotal();
+        double totalMant = 0;
+        for (Mantenimiento m : ExcelMantenimientoUtil.obtenerMantenimientos()) totalMant += m.getCostoTotal();
+        panel.add(this.crearTarjeta("Inversi\u00f3n Total en Combustible", String.format("$%.2f", totalComb)));
+        panel.add(this.crearTarjeta("Inversi\u00f3n Total en Talleres / Mantenimiento", String.format("$%.2f", totalMant)));
+        panel.add(this.crearTarjeta("Balance de Egresos Operativos Consolidados", String.format("$%.2f", totalComb + totalMant)));
         return panel;
     }
 
     private JPanel crearPanelEstadisticas() {
         JPanel panel = new JPanel(new BorderLayout());
         JTextArea area = new JTextArea();
-        area.setText("ESTAD\u00cdSTICAS DEL SISTEMA\n\n\u2022 Veh\u00edculo con m\u00e1s viajes\n\u2022 Veh\u00edculo con mayor consumo\n\u2022 Operador con m\u00e1s viajes\n\u2022 Ruta m\u00e1s utilizada\n\u2022 Veh\u00edculo con m\u00e1s mantenimientos\n\u2022 Rendimiento promedio");
+        area.setEditable(false);
+        area.setFont(new Font("Monospaced", Font.PLAIN, 14));
+        
+        double maxCosto = 0;
+        String maxVehiculo = "Ninguno";
+        for (Mantenimiento m : ExcelMantenimientoUtil.obtenerMantenimientos()) {
+            if (m.getCostoTotal() > maxCosto) {
+                maxCosto = m.getCostoTotal();
+                maxVehiculo = m.getMarca() + " " + m.getModelo() + " (Placas: " + m.getPlacas() + ")";
+            }
+        }
+        
+        int totalVehiculos = ExcelVehiculoUtil.obtenerVehiculos().size();
+        int totalOperadores = ExcelOperadorUtil.obtenerOperadores().size();
+        int totalViajes = ExcelViajeUtil.obtenerViajes().size();
+        int totalCombustible = ExcelCombustibleUtil.obtenerCombustibles().size();
+        int totalMantenimiento = ExcelMantenimientoUtil.obtenerMantenimientos().size();
+        
+        String texto = "ESTAD\u00cdSTICAS AVANZADAS DEL SISTEMA\n";
+        texto += "========================================\n\n";
+        texto += "[ MAX-SEARCH ]\n";
+        texto += "Veh\u00edculo con mayor costo de reparaci\u00f3n \u00fanica registrado:\n";
+        texto += "  -> " + maxVehiculo + " con un costo de: $" + String.format("%.2f", maxCosto) + "\n\n";
+        texto += "[ AUDITOR\u00cdA DE ALMACENAMIENTO DE REGISTROS ]\n";
+        texto += String.format("  - M\u00f3dulo Veh\u00edculos:     %d registros.\n", totalVehiculos);
+        texto += String.format("  - M\u00f3dulo Operadores:    %d registros.\n", totalOperadores);
+        texto += String.format("  - M\u00f3dulo Viajes:        %d registros.\n", totalViajes);
+        texto += String.format("  - M\u00f3dulo Combustible:   %d registros.\n", totalCombustible);
+        texto += String.format("  - M\u00f3dulo Mantenimiento: %d registros.\n", totalMantenimiento);
+        
+        area.setText(texto);
         panel.add((Component)new JScrollPane(area), "Center");
         return panel;
     }

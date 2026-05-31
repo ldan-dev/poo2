@@ -35,7 +35,7 @@ public class ExcelMantenimientoUtil {
             if (hoja == null) {
                 hoja = libro.createSheet("Mantenimiento");
                 Row encabezado = hoja.createRow(0);
-                String[] columnas = new String[]{"ID", "Fecha", "Hora", "ID Vehiculo", "Placas", "Marca", "Modelo", "Operador", "Kilometraje", "Tipo", "Descripcion", "Diagnostico", "Trabajo", "Refacciones", "Taller", "Tecnico", "Costo Mano Obra", "Costo Refacciones", "Costo Total", "Fecha Proximo Servicio", "Proximo Kilometraje", "Estado", "Observaciones", "Ruta Foto", "Ruta Factura"};
+                String[] columnas = new String[]{"ID Mantenimiento", "Fecha", "Hora", "ID Vehiculo", "Placas", "Marca", "Modelo", "Operador", "Kilometraje", "Tipo Mantenimiento", "Descripcion", "Diagnostico", "Trabajo Realizado", "Refacciones", "Taller", "Costo Total", "Fecha Prox Servicio", "Proximo KM", "Estado", "Observaciones", "Ruta Foto", "Ruta Factura"};
                 for (int i = 0; i < columnas.length; ++i) {
                     encabezado.createCell(i).setCellValue(columnas[i]);
                 }
@@ -57,16 +57,13 @@ public class ExcelMantenimientoUtil {
             fila.createCell(12).setCellValue(mantenimiento.getTrabajoRealizado());
             fila.createCell(13).setCellValue(mantenimiento.getRefacciones());
             fila.createCell(14).setCellValue(mantenimiento.getTaller());
-            fila.createCell(15).setCellValue(mantenimiento.getTecnico());
-            fila.createCell(16).setCellValue(mantenimiento.getCostoManoObra());
-            fila.createCell(17).setCellValue(mantenimiento.getCostoRefacciones());
-            fila.createCell(18).setCellValue(mantenimiento.getCostoTotal());
-            fila.createCell(19).setCellValue(mantenimiento.getFechaProximoServicio());
-            fila.createCell(20).setCellValue(mantenimiento.getProximoKilometraje());
-            fila.createCell(21).setCellValue(mantenimiento.getEstado());
-            fila.createCell(22).setCellValue(mantenimiento.getObservaciones());
-            fila.createCell(23).setCellValue(mantenimiento.getRutaFoto());
-            fila.createCell(24).setCellValue(mantenimiento.getRutaFactura());
+            fila.createCell(15).setCellValue(mantenimiento.getCostoTotal());
+            fila.createCell(16).setCellValue(mantenimiento.getFechaProximoServicio());
+            fila.createCell(17).setCellValue(mantenimiento.getProximoKilometraje());
+            fila.createCell(18).setCellValue(mantenimiento.getEstado());
+            fila.createCell(19).setCellValue(mantenimiento.getObservaciones());
+            fila.createCell(20).setCellValue(mantenimiento.getRutaFoto());
+            fila.createCell(21).setCellValue(mantenimiento.getRutaFactura());
             FileOutputStream fos = new FileOutputStream(ARCHIVO);
             libro.write(fos);
             fos.close();
@@ -108,17 +105,15 @@ public class ExcelMantenimientoUtil {
                 String trabajo = formatter.formatCellValue(fila.getCell(12));
                 String refacciones = formatter.formatCellValue(fila.getCell(13));
                 String taller = formatter.formatCellValue(fila.getCell(14));
-                String tecnico = formatter.formatCellValue(fila.getCell(15));
+                String tecnico = "N/A"; // Tecnico was removed in user's Excel
                 double costoMO = 0, costoRef = 0, costoTotal = 0;
-                try { costoMO = Double.parseDouble(formatter.formatCellValue(fila.getCell(16))); } catch(Exception e){}
-                try { costoRef = Double.parseDouble(formatter.formatCellValue(fila.getCell(17))); } catch(Exception e){}
-                try { costoTotal = Double.parseDouble(formatter.formatCellValue(fila.getCell(18))); } catch(Exception e){}
-                String fechaProx = formatter.formatCellValue(fila.getCell(19));
-                String kmProx = formatter.formatCellValue(fila.getCell(20));
-                String estado = formatter.formatCellValue(fila.getCell(21));
-                String observaciones = formatter.formatCellValue(fila.getCell(22));
-                String rutaFoto = formatter.formatCellValue(fila.getCell(23));
-                String rutaFactura = formatter.formatCellValue(fila.getCell(24));
+                try { costoTotal = Double.parseDouble(formatter.formatCellValue(fila.getCell(15)).replace("$", "").replace(",", "").trim()); } catch(Exception e){}
+                String fechaProx = formatter.formatCellValue(fila.getCell(16));
+                String kmProx = formatter.formatCellValue(fila.getCell(17));
+                String estado = formatter.formatCellValue(fila.getCell(18));
+                String observaciones = formatter.formatCellValue(fila.getCell(19));
+                String rutaFoto = formatter.formatCellValue(fila.getCell(20));
+                String rutaFactura = formatter.formatCellValue(fila.getCell(21));
 
                 lista.add(new Mantenimiento(id, fecha, hora, idVehiculo, placas, marca, modelo, operador, kilometraje, tipo, descripcion, diagnostico, trabajo, refacciones, taller, tecnico, costoMO, costoRef, costoTotal, fechaProx, kmProx, estado, observaciones, rutaFoto, rutaFactura));
             }

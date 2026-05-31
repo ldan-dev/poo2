@@ -1,0 +1,287 @@
+1
+
+Programación Orientada a Objetos
+M.I. Verónica Hernández Ramírez
+v.hernandez.ramirez@ugto.mx
+Universidad de Guanajuato — Enero - Junio 2026
+
+ASIGNATURA: Programación Orientada a Objetos
+
+FECHA DE ENTREGA: Jueves 4 de junio
+
+GUÍA DEL PROYECTO FINAL: SISTEMA DE TRANSPORTE
+I.
+
+M ÓDULO DE AUTENTICACIÓN (L OGIN )
+
+La primera fase del sistema consiste en la ventana de control de accesos, cuya finalidad exclusiva es validar la identidad de las credenciales
+de un usuario y transferir su rol correspondiente al constructor de la interfaz principal.
+
+Figura 1: Interfaz del Sistema de Inicio de Sesión.
+I-A.
+
+Elementos de la Interfaz y Validaciones Técnicas
+
+La ventana gráfica consta de tres componentes principales para su correcto funcionamiento operativo:
+• Campo Usuario (JTextField): Captura el nombre de usuario único asignado. Debe verificar que el campo no esté vacío.
+• Campo Contraseña (JPasswordField): Recibe el arreglo de caracteres secreto. Por seguridad, se debe enmascarar la entrada
+visual del alumno.
+• Botón Iniciar Sesión (JButton): Dispara el evento de escucha (ActionListener) que consulta el almacén de datos y recupera
+la cadena de rol asignada (.ADMIN" o .OPERADOR").
+I-B.
+
+Lógica del Flujo de Acceso por Código
+
+Una vez que el usuario acciona el botón, la lógica implementada debe estructurarse jerárquicamente de la siguiente manera:
+
+1. Validación de campos mediante cadenas de texto no nulas.
+2. Instanciación de utilerías de búsqueda sobre el archivo .xlsx para el mapeo del objeto.
+3. Captura del rol del usuario e instanciación de la interfaz principal pasando el rol como argumento explícito: new SistemaTransporteUI3(rolUs
+II.
+
+M ATRIZ DE I NTERFACES Y D INÁMICA POR ROL
+
+Una de las competencias clave a evaluar en este proyecto es que el alumno logre inyectar componentes en tiempo de ejecución en
+función de los permisos concedidos. La arquitectura del sistema distribuye las capacidades como se detalla en la Tabla I.
+II-A.
+
+Reglas de Seguridad Estrictas en el Código
+
+El alumno debe comprender que ocultar una opción del menú no es suficiente para asegurar el sistema. El operador no debe tener acceso
+físico a los componentes de escritura bajo ninguna circunstancia. Para asegurar esto, se aplican dos niveles de blindaje:
+
+2
+
+Tabla I: Matriz de Permisos Visibles y Funcionales por Rol de Usuario.
+Módulo del Sistema
+
+Usuario Administrador (ADMIN)
+
+Usuario Operador (OPERADOR)
+
+Vehículos
+Operadores
+
+Acceso completo: Pestañas de Registro y Consulta.
+Acceso completo: Registro de Personal y Asignaciones.
+Acceso completo: Registro de Rutas y Consulta.
+Acceso completo: Captura de Cargas y Rendimientos.
+Acceso completo: Órdenes de Servicio y Talleres.
+Acceso completo: Dashboards y Egresos Financieros.
+
+Acceso parcial: Únicamente pestaña de Consulta.
+Bloqueado Total: Removido del menú lateral.
+
+Viajes
+Combustible
+Mantenimiento
+Reportes
+
+Acceso parcial: Únicamente pestaña de Consulta.
+Acceso parcial: Únicamente consulta de Listados.
+Acceso parcial: Únicamente lectura de Historiales.
+Acceso limitado: Únicamente Reporte de Viajes.
+
+1. Filtrado en Menú: No agregar los botones restringidos al contenedor del menú izquierdo si el rol coincide con .OPERADOR".
+2. Bloqueo en el Renderizador de Métodos: Los métodos encargados de estructurar las vistas internas (como mostrarVehiculos(),
+mostrarViajes(), etc.) deben evaluar la cadena de autenticación. Si detectan el rol operativo, no instanciarán ni llamarán a
+los paneles de escritura correspondientes (crearPanelRegistro...), montando el panel de consulta directo sobre el contenedor
+principal (panelContenido).
+III.
+
+G ESTIÓN DE LA F LOTA V EHICULAR
+
+Este módulo administra las unidades físicas disponibles para la operación del sistema de transporte.
+III-A.
+
+Pestaña Registro de Vehículos (Solo Administrador)
+
+Esta pantalla centraliza la captura de la información técnica del vehículo, implementando restricciones sobre el tipo de dato y rango en
+los campos.
+
+Figura 2: Interfaz de Alta y Captura Técnica de Vehículos.
+Los lineamientos de diseño e implementación del formulario exigen que:
+• ID Vehículo: Debe generarse como campo alfanumérico no-editable mediante el formato estricto VH-XXXX.
+• Campos Especiales de Fecha: El alumno utilizará componentes JSpinner con el modelo SpinnerDateModel formateado bajo
+el patrón "dd/MM/yyyy" para las variables de seguro y mantenimientos técnicos.
+• Tabla de Control Interno: Un componente JTable montado sobre un JScrollPane reflejará los datos agregados al modelo tras
+ejecutar la validación alfanumérica de placas (7 caracteres) y de rango del rendimiento de combustible (10 ≤ rendimiento ≤ 20 km/L).
+III-B.
+
+Pestaña Consulta de Vehículos (Acceso General)
+
+Permite la recuperación directa de la información guardada en la base de datos Excel.
+
+3
+
+Figura 3: Interfaz de Consulta y Visualización de Unidades.
+El flujo logístico de esta interfaz requiere deshabilitar explícitamente la edición de los veintiún campos informativos de salida. La carga
+multimedia de la fotografía requiere procesar la ruta absoluta del archivo mediante validaciones concurrentes con la clase File. En
+caso de que la ruta guardada esté vacía o el archivo sea inexistente, la interfaz responderá desplegando un texto alternativo estandarizado
+("Sin Foto" o Ïmagen no encontrada").
+IV.
+
+M ÓDULO DE C ONTROL Y R EGISTRO DE P ERSONAL (O PERADORES )
+
+Este módulo maneja los perfiles de los operadores y la asignación física de las unidades automotrices.
+IV-A.
+
+Pestaña Registro de Operadores (Solo Administrador)
+
+Permite gestionar la fuerza de trabajo que operará los vehículos.
+
+Figura 4: Formulario de Registro de Operadores y Credenciales.
+El diseño contempla la inyección automática de un identificador aleatorio de dos caracteres de texto seguidos de un contador secuencial
+incremental. Los campos de texto libre como Nombre, Apellido Paterno y Apellido Materno deben rechazar expresiones numéricas a
+través de filtros lógicos regex ("[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+"), mientras que el campo teléfono se restringirá estrictamente a diez
+posiciones enteras.
+IV-B.
+
+Pestaña Asignación Vehicular (Solo Administrador)
+
+Este subcomponente vincula de forma unívoca el identificador único de un operador activo con un vehículo disponible en el catálogo
+del archivo Excel.
+
+4
+
+Figura 5: Panel de Asignación y Control de Disponibilidad Vehicular.
+Para mitigar errores humanos de sobreescritura de unidades, el sistema integra listeners de búsqueda independientes para el operador y
+para el vehículo. Al presionar el botón de confirmación, se valida el estado físico de la unidad automotriz en la base de datos de Excel
+para asegurar que esté catalogada como "Disponible" antes de consolidar el cambio de estado.
+V.
+V-A.
+
+M ÓDULO DE P LANIFICACIÓN DE V IAJES (D ESPACHOS L OGÍSTICOS )
+
+Pestaña Registro de Viajes (Solo Administrador)
+
+Esta pantalla actúa como un despachador logístico centralizado, unificando tres entidades de datos sobre una misma transacción operativa:
+Operador, Vehículo y Ruta.
+
+Figura 6: Panel Logístico para Registro y Control de Viajes.
+El identificador transaccional se formatea bajo el patrón correlativo VJ-XXXX. En esta interfaz, el origen y destino geográfico se
+controlan a través de componentes JComboBox pre-cargados con las entidades federales de la República Mexicana. Al presionar el
+botón guardar, el sistema construye un objeto de la entidad conceptual Viaje, persistiendo los datos de los involucrados en la hoja de
+cálculo correspondiente.
+V-B.
+
+Pestaña Consulta de Viajes (Acceso General)
+
+Permite la lectura histórica y el rastreo de despachos logísticos.
+
+5
+
+Figura 7: Pantalla de Consulta Detallada de Viajes por Identificador.
+Esta interfaz ofrece una visualización compacta y limpia de las operaciones logísticas. Mediante la introducción del identificador único
+del despacho, el hilo del programa recupera la información de la hoja del libro y la procesa en un formato plano de reporte de texto
+estructurado dentro de un componente JTextArea de solo lectura.
+VI.
+VI-A.
+
+M ÓDULO DE C ONTROL DE C OMBUSTIBLE Y R ENDIMIENTO
+
+Pestaña Registro de Combustible (Solo Administrador)
+
+Esta pantalla supervisa los egresos operativos diarios por concepto de suministro energético y audita la eficiencia mecánica real de las
+unidades.
+
+Figura 8: Interfaz para Captura de Cargas de Combustible y Cálculo de Rendimiento.
+Una especificación crucial para el estudiante es la implementación obligatoria de un objeto de escucha reactivo DocumentListener
+sobre el campo de texto de los litros capturados y los costos unitarios. El sistema debe realizar de forma automatizada y en tiempo real
+el cálculo de las ecuaciones matemáticas asociadas, bloqueando la edición directa por teclado de los campos resultantes:
+Total Pago = Litros Suministrados × Costo por Litro
+Kilómetros Recorridos = Kilometraje Final − Kilometraje Inicial
+Rendimiento Real =
+VI-B.
+
+Kilómetros Recorridos
+Litros Suministrados
+
+Pestaña Consulta de Combustible (Acceso General)
+
+Proporciona la vista analítica del consumo para monitorear cargas irregulares.
+
+(1)
+
+6
+
+Figura 9: Historial de Cargas de Combustible Registradas.
+A través de un filtrado bidireccional (ID del vehículo o fecha de la transacción), este módulo procesa las colecciones de datos recuperadas
+del Excel y las inserta dinámicamente en filas de un DefaultTableModel asociado para su fácil inspección visual.
+VII.
+VII-A.
+
+M ÓDULO DE C ONTROL Y S EGUIMIENTO T ÉCNICO DE M ANTENIMIENTOS
+
+Pestaña Registro de Mantenimiento (Solo Administrador)
+
+Permite levantar bitácoras detalladas sobre fallas mecánicas detectadas en la flota, costos totales de reparación y talleres prestadores del
+servicio técnico.
+
+Figura 10: Formulario de Registro Técnico e Intervenciones Mecánicas.
+El formulario asocia la orden técnica bajo el identificador único MT-XXXX. Dispara un listener al capturar el vehículo que arrastra
+de forma interactiva tanto los datos generales de la unidad como la previsualización de su fotografía oficial, previniendo errores de
+asignación del historial técnico.
+VII-B.
+
+Pestaña Programación de Mantenimiento (Solo Administrador)
+
+Esta pantalla actúa como un tablero predictivo de control operativo.
+
+7
+
+Figura 11: Tablero de Monitoreo de Unidades Programadas y Próximos Servicios.
+Filtra directamente sobre la base de datos general de talleres, cargando de forma exclusiva aquellas filas cuyo estado de bandera operativa
+corresponda a estados pendientes, críticos o fuera de línea como PENDIENTE, EN TALLER, PROGRAMADO o VENCIDO, permitiendo
+al administrador prever los tiempos muertos de la flota.
+VII-C.
+
+Pestaña Consulta de Mantenimiento (Acceso General)
+
+Permite inspeccionar los reportes técnicos y diagnósticos pasados de las unidades.
+
+Figura 12: Módulo de Consulta Histórica de Bitácoras de Taller.
+El operador y el administrador pueden auditar las intervenciones mecánicas del vehículo ingresando su identificador único. El sistema
+concatena el reporte técnico en un JTextArea y despliega de manera simultánea una tabla resumen en la parte inferior para analizar
+rápidamente la frecuencia del mantenimiento.
+VIII.
+
+M ÓDULO DE I NTELIGENCIA DE N EGOCIOS Y R EPORTES
+
+Este módulo consolida la información general del sistema en reportes ejecutivos e indicadores financieros.
+VIII-A.
+
+Pestaña Dashboard General (Solo Administrador)
+
+Presenta métricas y resúmenes analíticos del estado actual del negocio.
+
+8
+
+Figura 13: Módulo Dashboard con Indicadores y Métricas Consolidadas.
+El estudiante implementará tarjetas visuales compuestas empleando contenedores independientes JPanel. Cada contenedor ejecuta una
+función de agregación directa (como conteos o sumatorias de columnas financieras) sobre los libros de Excel al momento de abrir la
+pestaña, actualizando instantáneamente las métricas operativas clave.
+VIII-B.
+
+Pestañas de Reportes Financieros y Estadísticas Avanzadas (Solo Administrador)
+
+Centraliza el análisis financiero y el balance de egresos consolidados de la organización.
+
+Figura 14: Resumen Analítico de Egresos y Balances Financieros.
+Muestra gráficamente las sumatorias completas de la inversión total acumulada en combustibles e inyecciones de capital en talleres
+mecánicos, calculando de forma automática el balance final de egresos operativos consolidados del sistema mediante la ecuación lineal
+de costos:
+X
+X
+Egresos Operativos Totales =
+Costos Combustible +
+Costos Mantenimiento
+(2)
+Finalmente, la sección de estadísticas avanzadas evalúa algoritmos de búsqueda condicionales (Max-Search) para determinar el vehículo
+con mayor costo de reparación única registrado, además de reportar auditorías de almacenamiento de registros por módulo.
+
+9
+
+Figura 15: Módulo de Estadísticas y Auditoría del Sistema.
+
+

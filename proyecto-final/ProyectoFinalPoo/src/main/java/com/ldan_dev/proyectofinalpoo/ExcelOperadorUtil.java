@@ -87,6 +87,7 @@ public class ExcelOperadorUtil {
                 encabezado.createCell(8).setCellValue("Usuario");  // col I
                 encabezado.createCell(9).setCellValue("Password"); // col J
                 encabezado.createCell(10).setCellValue("Rol");     // col K
+                encabezado.createCell(11).setCellValue("Ruta Foto"); // col L
             }
             int filaNum = hoja.getLastRowNum() + 1;
             Row fila = hoja.createRow(filaNum);
@@ -101,7 +102,8 @@ public class ExcelOperadorUtil {
             fila.createCell(8).setCellValue(operador.getUsuario()); // col I
             fila.createCell(9).setCellValue(operador.getLogin());   // col J
             fila.createCell(10).setCellValue(operador.getRol());    // col K
-            for (int i = 0; i < 11; ++i) {
+            fila.createCell(11).setCellValue(operador.getRutaFoto()); // col L
+            for (int i = 0; i < 12; ++i) {
                 hoja.autoSizeColumn(i);
             }
             FileOutputStream fos = new FileOutputStream(ARCHIVO);
@@ -147,6 +149,7 @@ public class ExcelOperadorUtil {
                 op.setRol(formatter.formatCellValue(fila.getCell(10)));    // col K
                 op.setUsuario(formatter.formatCellValue(fila.getCell(8)));  // col I
                 op.setLogin(formatter.formatCellValue(fila.getCell(9)));    // col J
+                op.setRutaFoto(formatter.formatCellValue(fila.getCell(11))); // col L
                 lista.add(op);
             }
             workbook.close();
