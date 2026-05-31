@@ -1,3 +1,13 @@
+/*
+ * AVIÑA NERI LEONARDO DANIEL
+ * Fecha: 30/05/2026  (dd/mm/aaaa)
+ * MAJOR: LIDIA
+ * Universidad de Guanajuato - Campus Irapuato-Salamanca
+ * Email: ld.avinaneri@ugto.mx
+ * UDA: Programación Orientada A Objetos 2
+ * DESCRIPTION: Interfaz principal que aloja el Dashboard, formularios y tablas para administrar todos los modulos.
+ */
+
 package com.ldan_dev.proyectofinalpoo;
 
 import java.awt.BorderLayout;
@@ -63,6 +73,8 @@ extends JFrame {
         }
         this.panelContenido = new JPanel(new BorderLayout());
         this.panelContenido.setBackground(Color.WHITE);
+        
+        // Mensaje de bienvenida inicial al arrancar el programa
         JLabel bienvenida = new JLabel("Seleccione un m\u00f3dulo", 0);
         bienvenida.setFont(new Font("Segoe UI", 1, 24));
         this.panelContenido.add(bienvenida);
@@ -141,6 +153,8 @@ extends JFrame {
             return;
         }
         this.panelContenido.removeAll();
+        
+        // Control de navegacion que intercambia los paneles segun la opcion seleccionada
         switch (op) {
             case "Veh\u00edculos": {
                 this.mostrarVehiculos();
@@ -1119,6 +1133,7 @@ extends JFrame {
         txtKmRecorridos.setEditable(false);
         txtRendimiento.setEditable(false);
         
+        // Listener de escucha activa para calcular en tiempo real los totales sin requerir un boton
         DocumentListener calculoListener = new DocumentListener() {
             public void insertUpdate(DocumentEvent e) { calcularValores(); }
             public void removeUpdate(DocumentEvent e) { calcularValores(); }
@@ -1484,6 +1499,8 @@ extends JFrame {
         tarjetas.add(this.crearTarjeta("Inversi\u00f3n Talleres", String.format("$%.2f", costoMant)));
         
         panel.add((Component)tarjetas, "North");
+        
+        // Resumen textual del estado actual del sistema cargado en el dashboard
         JTextArea area = new JTextArea();
         area.setEditable(false);
         area.setText("        RESUMEN OPERATIVO DEL SISTEMA (EJECUCI\u00d3N REAL)\n" +
@@ -1589,6 +1606,7 @@ extends JFrame {
         area.setEditable(false);
         area.setFont(new Font("Monospaced", Font.PLAIN, 14));
         
+        // Se realiza una busqueda iterativa (Max-Search) para encontrar la reparacion mas cara del historial
         double maxCosto = 0;
         String maxVehiculo = "Ninguno";
         for (Mantenimiento m : ExcelMantenimientoUtil.obtenerMantenimientos()) {

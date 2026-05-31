@@ -1,3 +1,13 @@
+/*
+ * AVIÑA NERI LEONARDO DANIEL
+ * Fecha: 30/05/2026  (dd/mm/aaaa)
+ * MAJOR: LIDIA
+ * Universidad de Guanajuato - Campus Irapuato-Salamanca
+ * Email: ld.avinaneri@ugto.mx
+ * UDA: Programación Orientada A Objetos 2
+ * DESCRIPTION: Clase modelo que encapsula la informacion de un despacho de viaje logistico.
+ */
+
 package com.ldan_dev.proyectofinalpoo;
 
 public class Viaje {

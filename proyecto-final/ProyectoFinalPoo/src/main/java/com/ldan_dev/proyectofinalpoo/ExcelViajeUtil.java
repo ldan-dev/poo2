@@ -1,3 +1,13 @@
+/*
+ * AVIÑA NERI LEONARDO DANIEL
+ * Fecha: 30/05/2026  (dd/mm/aaaa)
+ * MAJOR: LIDIA
+ * Universidad de Guanajuato - Campus Irapuato-Salamanca
+ * Email: ld.avinaneri@ugto.mx
+ * UDA: Programación Orientada A Objetos 2
+ * DESCRIPTION: Controlador de persistencia de viajes logisticos usando Apache POI.
+ */
+
 package com.ldan_dev.proyectofinalpoo;
 
 import java.io.File;

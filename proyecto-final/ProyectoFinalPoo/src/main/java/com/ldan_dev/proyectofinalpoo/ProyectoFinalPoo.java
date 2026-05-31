@@ -1,5 +1,11 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * AVIÑA NERI LEONARDO DANIEL
+ * Fecha: 30/05/2026  (dd/mm/aaaa)
+ * MAJOR: LIDIA
+ * Universidad de Guanajuato - Campus Irapuato-Salamanca
+ * Email: ld.avinaneri@ugto.mx
+ * UDA: Programación Orientada A Objetos 2
+ * DESCRIPTION: Clase principal que inicia la aplicacion y configura la escala grafica (HiDPI).
  */
 
 package com.ldan_dev.proyectofinalpoo;

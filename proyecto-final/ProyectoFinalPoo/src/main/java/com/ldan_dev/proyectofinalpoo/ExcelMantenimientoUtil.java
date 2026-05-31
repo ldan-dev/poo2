@@ -1,6 +1,13 @@
 /*
- * Decompiled with CFR 0.152.
+ * AVIÑA NERI LEONARDO DANIEL
+ * Fecha: 30/05/2026  (dd/mm/aaaa)
+ * MAJOR: LIDIA
+ * Universidad de Guanajuato - Campus Irapuato-Salamanca
+ * Email: ld.avinaneri@ugto.mx
+ * UDA: Programación Orientada A Objetos 2
+ * DESCRIPTION: Logica de lectura/escritura de Excel para las ordenes de servicio mecanico.
  */
+
 package com.ldan_dev.proyectofinalpoo;
 
 import com.ldan_dev.proyectofinalpoo.Mantenimiento;
